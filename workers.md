@@ -1,17 +1,17 @@
 <!-- ====================== BEGIN NAV INDEX ====================== -->
 <!-- NAV INDEX — auto-generated symbol map (refresh via the navindex skill: https://github.com/Codyte/navindex) -->
 <!--   L17     898B  Workers mode — `/handoff workers` -->
-<!--   L32     829B  Prerequisites (check once, at the first boot) -->
-<!--   L42     7.4K  The master loop -->
-<!--   L138    1.8K  Reuse — a related step goes to the warm worker (user ruling 2026-10-16) -->
-<!--   L164    2.0K  Concurrency — lanes -->
-<!--   L188    4.7K  agy backend: every agent (user rulings 2026-11-26, 2026-11-30) -->
-<!--   L253    2.8K  Two-tier masters — M1 / M2 / agy (user ruling 2026-11-30) -->
-<!--   L291    1.3K  Friction harvest — every worker, every step (user ruling 2026-11-30) -->
-<!--   L312    1.1K  Stop rules -->
-<!--   L327    1.1K  Master turns are the expensive ones -->
-<!--   L342    1.2K  Anti-patterns -->
-<!--   L358    986B  Measuring a run -->
+<!--   L32     984B  Prerequisites (check once, at the first boot) -->
+<!--   L44     7.4K  The master loop -->
+<!--   L140    1.8K  Reuse — a related step goes to the warm worker (user ruling 2026-10-16) -->
+<!--   L166    2.0K  Concurrency — lanes -->
+<!--   L190    5.5K  agy backend: every agent (user rulings 2026-11-26, 2026-11-30) -->
+<!--   L266    2.8K  Two-tier masters — M1 / M2 / agy (user ruling 2026-11-30) -->
+<!--   L304    1.3K  Friction harvest — every worker, every step (user ruling 2026-11-30) -->
+<!--   L325    1.1K  Stop rules -->
+<!--   L340    1.1K  Master turns are the expensive ones -->
+<!--   L355    1.2K  Anti-patterns -->
+<!--   L371    986B  Measuring a run -->
 <!-- ======================= END NAV INDEX ======================= -->
 
 # Workers mode — `/handoff workers`
@@ -30,6 +30,8 @@ master stays small because it only ever reads reports, and verification is the s
 § Two-tier masters.
 
 ## Prerequisites (check once, at the first boot)
+- `load_handoff.py` lives at `~/.claude/skills/handoff/load_handoff.py` (the skill root, not
+  `scripts/`); every `load_handoff.py` below means that path.
 - An open plan: `load_handoff.py --plan-path` exists with `- [ ]` steps that carry a `done when`.
   No plan → run `/handoff plan` first; orchestrating without a ledger re-dispatches finished work.
 - `load_handoff.py --ensure-hook` prints `PostToolUse: already present` and `worker agent: present`
@@ -230,13 +232,24 @@ agy not DONE twice: re-split the step or park it for a ruling.
   The script runs the gate, feeds failures back (2 retries) and commits on `agy/<lane>`.
 - A gate that regenerates files (docs, `__navi__.md`) leaves them dirty in the lane and the merge
   rebase refuses: when main moved, `git -C <wt> restore <generated files>` before `merge_lane.py`.
+  After each merge, commit the regenerated files on main before the next merge: a stale
+  `docs/VERBS.md` blocked the next lane's merge (cad 2026-11-30, A34).
 - Master still reads the diff (`git diff main...agy/<lane>`), then merges with `merge_lane.py`.
+  A green gate does not prove wiring: look for new classes nothing calls (A33, a 685-line unwired
+  duplicate compiler passed the gate).
+- One lane, one model. A quota switch mid-lane (`quota reached ... switched to`) hands the second
+  model a half-done design and it builds a parallel one; after a switch, read the diff for
+  duplicates first.
+- A step check runs before and after the merge: assert on behavior, never on text that the merge
+  or a docs regeneration changes (cad check-24/check-30 broke after merge).
 - `<repo>/.agyignore` (required) lists what never goes to Google. `.license/`, `.handoff/`, `.env`
   and key files are always excluded. Briefs must not carry secrets or client data either.
 - Warm reuse: same `--name` with a new `--brief` continues the worktree and conversation. Merge
   with `--keep` to reuse; after the last step remove the worktree.
-- Model: `--model <id>` from `agy models` (default is the account's). Quota is printed per run;
-  from a shell use PowerShell for `agy -p "/usage"` (Git Bash rewrites the argument).
+- Model: `--model <id>` from `agy models` (default is the account's). Quota is printed after each
+  run as the lower of the 5h and weekly windows; check the weekly window before a long step, since
+  a 5h reset does not refill it. From a shell use PowerShell for `agy -p "/usage"` (Git Bash
+  rewrites the argument unless `MSYS_NO_PATHCONV=1`).
 
 Brief template (agy loads neither CLAUDE.md of the user nor `worker.md`; the script adds the
 contract rules):

@@ -278,7 +278,8 @@ def main():
     while models and low and low.get(group_of(models[0]), 100) < MIN_QUOTA:
         notes.append("quota below %s%% for %s" % (MIN_QUOTA, models.pop(0)))
     if not models:
-        sys.exit("STATUS: FAILED\nagy quota below %s%%; use the Claude worker" % MIN_QUOTA)
+        sys.exit("STATUS: FAILED\nagy quota below %s%% (5h or weekly); the top master decides, default "
+                 "wait for the reset (workers.md § agy backend)" % MIN_QUOTA)
     group = group_of(models[0])
     repo = Path(a.repo).resolve()
     # outside the repo parent: a sibling of a skill repo would be discovered as a second skill
@@ -307,8 +308,9 @@ def main():
         print("denied: " + ", ".join(sorted(set(r["denied"]))))
     for line in r["answer"].strip().splitlines()[:14]:
         print("agy> " + line[:200])
-    print("worktree: %s (branch agy/%s) tokens: %s quota-left: %s log: %s"
-          % (tree, a.name, r["tokens"], low.get(group) if low else "?", log))
+    after = quota_low(agy) or {}  # re-read: a long run can spend the weekly window it started with
+    print("worktree: %s (branch agy/%s) tokens: %s quota-left after run (min of 5h, weekly): %s log: %s"
+          % (tree, a.name, r["tokens"], after.get(group, "?"), log))
     sys.exit(0 if r["status"] == "DONE" else 1)
 
 
