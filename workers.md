@@ -5,13 +5,13 @@
 <!--   L42     7.4K  The master loop -->
 <!--   L138    1.8K  Reuse — a related step goes to the warm worker (user ruling 2026-10-16) -->
 <!--   L164    2.0K  Concurrency — lanes -->
-<!--   L188    4.4K  agy backend: every agent (user rulings 2026-11-26, 2026-11-30) -->
-<!--   L250    2.8K  Two-tier masters — M1 / M2 / agy (user ruling 2026-11-30) -->
-<!--   L288    1.3K  Friction harvest — every worker, every step (user ruling 2026-11-30) -->
-<!--   L309    1.1K  Stop rules -->
-<!--   L324    1.1K  Master turns are the expensive ones -->
-<!--   L339    1.2K  Anti-patterns -->
-<!--   L355    986B  Measuring a run -->
+<!--   L188    4.7K  agy backend: every agent (user rulings 2026-11-26, 2026-11-30) -->
+<!--   L253    2.8K  Two-tier masters — M1 / M2 / agy (user ruling 2026-11-30) -->
+<!--   L291    1.3K  Friction harvest — every worker, every step (user ruling 2026-11-30) -->
+<!--   L312    1.1K  Stop rules -->
+<!--   L327    1.1K  Master turns are the expensive ones -->
+<!--   L342    1.2K  Anti-patterns -->
+<!--   L358    986B  Measuring a run -->
 <!-- ======================= END NAV INDEX ======================= -->
 
 # Workers mode — `/handoff workers`
@@ -194,7 +194,10 @@ ambiguous steps are still unproven.
 one). Masters are not agents and stay Claude. What agy cannot do (it has no commands): resource,
 Portal and live lanes, CLI probes and gates run inline by the master, not by a Claude `worker`.
 Ambiguous design is ruled by the master first, then dispatched. A repo without `.agyignore` gets one
-before the first dispatch. Both quota groups below 5%: ask the user before falling back to Claude.
+before the first dispatch. Both quota groups below 5%: the top master decides (M1 in two-tier; user
+ruling 2026-11-30), default **wait for the reset**. Do quota-free master work meanwhile (friction
+harvest, FINAL draft) and schedule a one-shot check at the reset time (`CronCreate`, recurring
+false) that sends `continue`. Fall back to Claude only when the wait blocks something urgent.
 agy not DONE twice: re-split the step or park it for a ruling.
 
     python ~/.claude/skills/handoff/scripts/agy_worker.py --repo <repo> --name <lane>         --brief <file> --gate "<offline gate>" --message "<commit subject>"
