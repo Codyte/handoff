@@ -144,6 +144,12 @@ def regenerate(wt, path):
     run([sys.executable, NAVINDEX, target, *extra], cwd=wt)
 
 
+def dirty_generated(wt, generated):
+    """Modified tracked files of the lane, only when all of them are build-generated; else []."""
+    dirty = run(["git", "diff", "--name-only", "HEAD"], cwd=wt).splitlines()
+    return dirty if dirty and all(f in generated for f in dirty) else []
+
+
 def rebase(into, wt, generated=()):
     """Rebase the branch checked out in `wt` onto `into`, regenerating NAV-only conflicts; any other
     conflict exits naming its paths, the rebase left stopped in `wt` for the master to resolve."""
@@ -187,17 +193,25 @@ def main(argv):
         return vals if n > 1 else vals[0]
 
     into = run(["git", "rev-parse", "--abbrev-ref", "HEAD"])
+    generated = (opt("--generated") or "").replace("\\", "/").split(",")
     wt = worktree_of(branch)
     if not wt:
         sys.exit(f"FAIL no worktree has branch {branch}")
     print(f"=== 1 base ({branch} -> {into}) ===")
     if subprocess.run(["git", "merge-base", "--is-ancestor", into, branch]).returncode:
-        rebase(into, wt, (opt("--generated") or "").replace("\\", "/").split(","))
+        stale = dirty_generated(wt, generated)
+        if stale:                           # a dirty tree refuses the rebase; the gate regenerates them
+            run(["git", "checkout", "--", *stale], cwd=wt)
+        rebase(into, wt, generated)
         print(f"rebased onto {into}")
         if opt("--gate"):
             shell(opt("--gate"), wt, "lane gate after rebase")
     else:
         print("base ok, no rebase")
+    fresh = dirty_generated(wt, generated)
+    if fresh and "--inspect" not in opts:   # ship regenerated files in the lane tip: main stays clean
+        run(["git", "commit", "-q", "--amend", "--no-edit", "--", *fresh], cwd=wt)
+        print(f"amended generated into the lane tip: {', '.join(fresh)}")
 
     print("=== 2 changes ===")
     print(run(["git", "log", "--oneline", f"{into}..{branch}"]) or "(no commits)")
@@ -254,7 +268,8 @@ def _selftest():
         g("config", "user.email", "t@t")
         g("config", "user.name", "t")
         open(os.path.join(main_dir, ".gitignore"), "w").write("lib/\n")
-        g("add", ".gitignore")
+        open(os.path.join(main_dir, "gen.md"), "w").write("old\n")
+        g("add", ".gitignore", "gen.md")
         g("commit", "-q", "-m", "base")
         wt = os.path.join(td, "lane")
         g("worktree", "add", "-q", "-b", "lane1", wt)
@@ -272,10 +287,13 @@ def _selftest():
         cwd = os.getcwd()
         os.chdir(main_dir)
         try:
-            main(["lane1"])
+            regen = f'"{sys.executable}" -c "open(\'gen.md\',\'w\').write(\'new\')"'
+            main(["lane1", "--gate", regen, "--generated", "gen.md"])
         finally:
             os.chdir(cwd)
         assert os.path.exists(os.path.join(main_dir, "a.txt")), "merge did not land"
+        assert open(os.path.join(main_dir, "gen.md")).read() == "new", "generated file not merged"
+        assert not run(["git", "status", "--short"], cwd=main_dir).replace("?? lib/", ""), "main dirty"
         assert "main moved" in run(["git", "log", "--oneline", "-3"], cwd=main_dir), "rebase lost main"
         assert os.path.exists(os.path.join(target, "keep.txt")), "junction target was wiped"
         assert not os.path.exists(wt), "worktree not removed"
