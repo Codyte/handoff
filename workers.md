@@ -5,11 +5,11 @@
 <!--   L37     7.4K  The master loop -->
 <!--   L133    1.8K  Reuse — a related step goes to the warm worker (user ruling 2026-10-16) -->
 <!--   L159    2.0K  Concurrency — lanes -->
-<!--   L183    3.9K  agy backend: default for offline lanes (user ruling 2026-11-26) -->
-<!--   L239    1.1K  Stop rules -->
-<!--   L254    1.1K  Master turns are the expensive ones -->
-<!--   L269    1.2K  Anti-patterns -->
-<!--   L285    986B  Measuring a run -->
+<!--   L183    4.1K  agy backend: default for offline lanes (user ruling 2026-11-26) -->
+<!--   L241    1.1K  Stop rules -->
+<!--   L256    1.1K  Master turns are the expensive ones -->
+<!--   L271    1.2K  Anti-patterns -->
+<!--   L287    986B  Measuring a run -->
 <!-- ======================= END NAV INDEX ======================= -->
 
 # Workers mode — `/handoff workers`
@@ -216,6 +216,8 @@ Keep the Claude `worker` for: resource/Portal/live lanes, ambiguous design, a re
   read agy's log unless the status is not DONE.
 - agy only reads/edits inside its worktree (commands and outside reads are auto-denied; keep it so).
   The script runs the gate, feeds failures back (2 retries) and commits on `agy/<lane>`.
+- A gate that regenerates files (docs, `__navi__.md`) leaves them dirty in the lane and the merge
+  rebase refuses: when main moved, `git -C <wt> restore <generated files>` before `merge_lane.py`.
 - Master still reads the diff (`git diff main...agy/<lane>`), then merges with `merge_lane.py`.
 - `<repo>/.agyignore` (required) lists what never goes to Google. `.license/`, `.handoff/`, `.env`
   and key files are always excluded. Briefs must not carry secrets or client data either.
