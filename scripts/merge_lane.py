@@ -146,7 +146,8 @@ def regenerate(wt, path):
 
 def dirty_generated(wt, generated):
     """Modified tracked files of the lane, only when all of them are build-generated; else []."""
-    dirty = run(["git", "diff", "--name-only", "HEAD"], cwd=wt).splitlines()
+    # porcelain, not `diff`: an autocrlf-only rewrite shows no diff yet still refuses a rebase
+    dirty = [l.split(maxsplit=1)[1] for l in run(["git", "status", "--porcelain", "-uno"], cwd=wt).splitlines()]
     return dirty if dirty and all(f in generated for f in dirty) else []
 
 
