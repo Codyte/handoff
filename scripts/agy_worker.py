@@ -35,7 +35,10 @@ Rules (you are a worker; a master reads only your final answer):
   done. Use only the file read, search and write tools.
 - Stay inside this folder. Read narrowly; never rewrite a whole file for a small change.
 - If the choice is irreversible or the task looks wrong, change nothing and say NEEDS_DECISION.
-- Final answer, 8 lines max: `changed:`, `rulings:` (decision and why), `open:`."""
+- Final answer, 12 lines max: `changed:`, `rulings:` (decision and why), `open:`, then up to 4
+  `friction:` lines, one per thing that cost you time in this step (unclear brief, missing or
+  misleading docs, hard-to-find code, a tool or rule in the way): `what — cost — smallest change
+  that prevents it`. Write `friction: none` only if nothing did. This is the master's survey."""
 MIN_QUOTA = 5  # percent
 FALLBACK_MODEL = "gemini-4-neon-high"  # separate quota from the Claude/GPT group
 
@@ -302,7 +305,7 @@ def main():
         print("warn: " + " ".join(note.split())[:300])
     if r["denied"]:
         print("denied: " + ", ".join(sorted(set(r["denied"]))))
-    for line in r["answer"].strip().splitlines()[:8]:
+    for line in r["answer"].strip().splitlines()[:14]:
         print("agy> " + line[:200])
     print("worktree: %s (branch agy/%s) tokens: %s quota-left: %s log: %s"
           % (tree, a.name, r["tokens"], low.get(group) if low else "?", log))

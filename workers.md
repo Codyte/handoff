@@ -1,16 +1,17 @@
 <!-- ====================== BEGIN NAV INDEX ====================== -->
 <!-- NAV INDEX — auto-generated symbol map (refresh via the navindex skill: https://github.com/Codyte/navindex) -->
-<!--   L16     898B  Workers mode — `/handoff workers` -->
-<!--   L31     829B  Prerequisites (check once, at the first boot) -->
-<!--   L41     7.4K  The master loop -->
-<!--   L137    1.8K  Reuse — a related step goes to the warm worker (user ruling 2026-10-16) -->
-<!--   L163    2.0K  Concurrency — lanes -->
-<!--   L187    4.4K  agy backend: every agent (user rulings 2026-11-26, 2026-11-30) -->
-<!--   L249    2.8K  Two-tier masters — M1 / M2 / agy (user ruling 2026-11-30) -->
-<!--   L286    1.1K  Stop rules -->
-<!--   L301    1.1K  Master turns are the expensive ones -->
-<!--   L316    1.2K  Anti-patterns -->
-<!--   L332    986B  Measuring a run -->
+<!--   L17     898B  Workers mode — `/handoff workers` -->
+<!--   L32     829B  Prerequisites (check once, at the first boot) -->
+<!--   L42     7.4K  The master loop -->
+<!--   L138    1.8K  Reuse — a related step goes to the warm worker (user ruling 2026-10-16) -->
+<!--   L164    2.0K  Concurrency — lanes -->
+<!--   L188    4.4K  agy backend: every agent (user rulings 2026-11-26, 2026-11-30) -->
+<!--   L250    2.8K  Two-tier masters — M1 / M2 / agy (user ruling 2026-11-30) -->
+<!--   L288    1.3K  Friction harvest — every worker, every step (user ruling 2026-11-30) -->
+<!--   L309    1.1K  Stop rules -->
+<!--   L324    1.1K  Master turns are the expensive ones -->
+<!--   L339    1.2K  Anti-patterns -->
+<!--   L355    986B  Measuring a run -->
 <!-- ======================= END NAV INDEX ======================= -->
 
 # Workers mode — `/handoff workers`
@@ -272,7 +273,8 @@ Protocol:
 - **Early messages only** (`SendMessage` to M1): `M2 BLOCKED: <why>` (an ask-list action with
   nothing else runnable, or both agy quota groups below 5%) and `M2 HANDOFF`.
 - **Final**: one message of 25 lines or fewer, `M2 FINAL · <startHEAD>..<HEAD>`, with lines
-  `closed:` (step, sha, gate), `rulings:`, `parked:`, `friction:`, `agy:` (quota, retries), `open:`.
+  `closed:` (step, sha, gate), `rulings:`, `parked:`, `friction:` (§ Friction harvest), `agy:`
+  (quota, retries), `open:`.
 - **M2 context**: below 150k continue. From 150k to 250k, at each worker boundary run
   `load_handoff.py --context`: continue when the remaining steps fit, else drain the lanes,
   `/handoff`, send `M2 HANDOFF`. 250k is the hard limit. On `M2 HANDOFF`, M1 runs `clear_session`
@@ -282,6 +284,27 @@ Protocol:
 - **M1 at the end**: read the FINAL, `git diff <startHEAD>..HEAD --stat`, and the diff of risky
   files against the plan's intent. Check M2's rulings and every fixture edit (a fixture changed so
   a new check passes needs its reason). Rule the parked steps, then plan the next probe or round.
+
+## Friction harvest — every worker, every step (user ruling 2026-11-30)
+
+Continuous improvement runs on what the workers hit, so every report asks for it; no separate
+survey message (§ Anti-patterns).
+- **Every report carries `friction:` lines**: `what — cost — smallest change that prevents it`.
+  The Claude worker has it in `agents/worker.md`; agy gets it from `agy_worker.py`'s rules and the
+  script prints it as `agy> friction: ...`.
+- **On verify**, the master copies each line into its run notes, tagged with the step, plus what
+  the report shows but the worker did not say: retries (attempts > 1), `denied:` actions, a
+  `warn:` line, a merge conflict, its own wasted calls. A step that took 2+ attempts with
+  `friction: none` still gets a line.
+- **Sort each item once**:
+  - product/repo (CLI, docs, code layout, tests) → the project's friction ledger, written once by
+    the master after the merges (cad: `scripts/friction.ps1 add -FromFile`), deduplicated;
+  - harness (brief template, gate, `agy_worker.py`, `merge_lane.py`, this file) → fixed in the
+    handoff skill;
+  - environment trap → `standing.md` at once.
+- **Two-tier**: M2's FINAL `friction:` line gives the count, the ledger ids and the top 3. M1
+  ranks them into the next round's steps, next to the probe findings: probe → round → harvest →
+  next round.
 
 ## Stop rules
 - **Worker**: the `PostToolUse --check-worker` hook adds `Worker checkpoint: ~Xk vs ~Yk fresh
