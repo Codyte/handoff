@@ -174,6 +174,16 @@ def with_fallback(call, models, brief, notes):
     return agent
 
 
+def lane_model(state, asked, switch):
+    """One lane, one model: (model to run, warning). A silent switch once built a parallel duplicate design."""
+    had = state.get("model")
+    if not had or not asked or asked == had:
+        return asked or had, None
+    if not switch:
+        sys.exit("STATUS: FAILED\nlane runs on %s; refused --model %s (pass --switch-model to change)" % (had, asked))
+    return asked, "model switch %s -> %s: review the diff for duplicates" % (had, asked)
+
+
 def selftest():
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         repo = Path(tmp) / "repo"
@@ -232,6 +242,13 @@ def selftest():
 
         assert with_fallback(call, ["claude-x", "gem"], "b", notes)("b", "c1")["status"] == "SUCCESS"
         assert seen == ["claude-x", "gem"] and notes
+        assert lane_model({}, "a", False) == ("a", None) and lane_model({"model": "a"}, None, False) == ("a", None)
+        assert "model switch" in lane_model({"model": "a"}, "b", True)[1]
+        try:
+            lane_model({"model": "a"}, "b", False)
+            raise AssertionError("model switched silently")
+        except SystemExit as e:
+            assert "--switch-model" in str(e)
         if os.name == "nt":
             target, holder = Path(tmp) / "target", Path(tmp) / "holder"
             target.mkdir()
@@ -262,7 +279,15 @@ def main():
     ap.add_argument("--retries", type=int, default=2)
     ap.add_argument("--timeout", type=int, default=900, help="seconds per agy call")
     ap.add_argument("--model", help="see `agy models`")
+    ap.add_argument("--switch-model", action="store_true", help="allow a new --model on warm reuse")
     a = ap.parse_args()
+
+    repo = Path(a.repo).resolve()
+    # outside the repo parent: a sibling of a skill repo would be discovered as a second skill
+    tree = Path(tempfile.gettempdir()) / ("agy-%s-%s" % (repo.name, a.name))
+    state_file = tree.with_name(tree.name + ".state.json")
+    state = json.loads(state_file.read_text()) if tree.exists() and state_file.exists() else {}
+    a.model, switched = lane_model(state, a.model, a.switch_model)
 
     agy = find_agy()
     if not agy:
@@ -272,7 +297,7 @@ def main():
     def group_of(model):
         return "Claude and GPT models" if model and model.startswith(("claude", "gpt")) else "Gemini Models"
 
-    models, notes = [a.model], []
+    models, notes = [a.model], [switched] if switched else []
     if group_of(a.model) != "Gemini Models":
         models.append(FALLBACK_MODEL)
     while models and low and low.get(group_of(models[0]), 100) < MIN_QUOTA:
@@ -281,17 +306,17 @@ def main():
         sys.exit("STATUS: FAILED\nagy quota below %s%% (5h or weekly); the top master decides, default "
                  "wait for the reset (workers.md § agy backend)" % MIN_QUOTA)
     group = group_of(models[0])
-    repo = Path(a.repo).resolve()
-    # outside the repo parent: a sibling of a skill repo would be discovered as a second skill
-    tree = Path(tempfile.gettempdir()) / ("agy-%s-%s" % (repo.name, a.name))
-    state_file = tree.with_name(tree.name + ".state.json")
-    state = json.loads(state_file.read_text()) if tree.exists() and state_file.exists() else {}
+    state["model"] = models[0]
+    state_file.write_text(json.dumps(state))  # recorded before the run, so a crash keeps it
     brief = Path(a.brief).read_text(encoding="utf-8")
     agent = with_fallback(lambda p, c, m: call_agy(agy, tree, p, c, a.timeout, m), models, brief, notes)
     try:
         r = work(repo, tree, a.name, brief, a.gate, a.message or "agy: " + a.name, a.retries, agent, state)
     finally:
         unlink_junctions(tree)  # also after an interrupted gate
+    if models[0] != state["model"]:
+        notes.append("model switch %s -> %s: review the diff for duplicates" % (state["model"], models[0]))
+        state["model"] = models[0]
     state_file.write_text(json.dumps(state))
     log = tree.with_name(tree.name + ".log.json")
     log.write_text(json.dumps(r["log"], indent=1), encoding="utf-8")

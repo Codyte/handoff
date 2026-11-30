@@ -237,7 +237,7 @@ agy not DONE twice: re-split the step or park it for a ruling.
 - Master still reads the diff (`git diff main...agy/<lane>`), then merges with `merge_lane.py`.
   A green gate does not prove wiring: look for new classes nothing calls (A33, a 685-line unwired
   duplicate compiler passed the gate).
-- One lane, one model. A quota switch mid-lane (`quota reached ... switched to`) hands the second
+- One lane, one model (enforced: `agy_worker.py` records the lane model and refuses another without `--switch-model`). A quota switch mid-lane (`quota reached ... switched to`) hands the second
   model a half-done design and it builds a parallel one; after a switch, read the diff for
   duplicates first.
 - A step check runs before and after the merge: assert on behavior, never on text that the merge
