@@ -1,15 +1,16 @@
 <!-- ====================== BEGIN NAV INDEX ====================== -->
 <!-- NAV INDEX — auto-generated symbol map (refresh via the navindex skill: https://github.com/Codyte/navindex) -->
-<!--   L15     781B  Workers mode — `/handoff workers` -->
-<!--   L27     829B  Prerequisites (check once, at the first boot) -->
-<!--   L37     7.4K  The master loop -->
-<!--   L133    1.8K  Reuse — a related step goes to the warm worker (user ruling 2026-10-16) -->
-<!--   L159    2.0K  Concurrency — lanes -->
-<!--   L183    4.1K  agy backend: default for offline lanes (user ruling 2026-11-26) -->
-<!--   L241    1.1K  Stop rules -->
-<!--   L256    1.1K  Master turns are the expensive ones -->
-<!--   L271    1.2K  Anti-patterns -->
-<!--   L287    986B  Measuring a run -->
+<!--   L16     898B  Workers mode — `/handoff workers` -->
+<!--   L31     829B  Prerequisites (check once, at the first boot) -->
+<!--   L41     7.4K  The master loop -->
+<!--   L137    1.8K  Reuse — a related step goes to the warm worker (user ruling 2026-10-16) -->
+<!--   L163    2.0K  Concurrency — lanes -->
+<!--   L187    4.4K  agy backend: every agent (user rulings 2026-11-26, 2026-11-30) -->
+<!--   L249    2.8K  Two-tier masters — M1 / M2 / agy (user ruling 2026-11-30) -->
+<!--   L286    1.1K  Stop rules -->
+<!--   L301    1.1K  Master turns are the expensive ones -->
+<!--   L316    1.2K  Anti-patterns -->
+<!--   L332    986B  Measuring a run -->
 <!-- ======================= END NAV INDEX ======================= -->
 
 # Workers mode — `/handoff workers`
@@ -23,6 +24,9 @@ Why this shape and not one agent per task plus a reviewer: every spawn boots a f
 (~44k measured for a worker), so per-task agents and reviewers multiply the fixed cost; a plan of
 20 small steps done that way burns a quota before it ends. Workers here are few and long, the
 master stays small because it only ever reads reports, and verification is the step's own gate.
+
+**Two-tier variant** (Opus M1 owns the goal, Sonnet M2 runs this loop, agy does the work): see
+§ Two-tier masters.
 
 ## Prerequisites (check once, at the first boot)
 - An open plan: `load_handoff.py --plan-path` exists with `- [ ]` steps that carry a `done when`.
@@ -180,13 +184,17 @@ its current context per request.
 - Default cap: two offline lanes beside the resource lane; raise it when builds do not slow the
   resource lane. Each spawn costs a boot (~44k), so split only work that runs long.
 
-## agy backend: default for offline lanes (user ruling 2026-11-26)
+## agy backend: every agent (user rulings 2026-11-26, 2026-11-30)
 
 Heavy offline work goes to the Antigravity CLI, which spends another paid quota; Claude stays the
 master. Trial passed 2026-11-26 (3 reviewed real steps, small and well specified); larger or
 ambiguous steps are still unproven.
-Keep the Claude `worker` for: resource/Portal/live lanes, ambiguous design, a repo without
-`.agyignore`, a step that needs commands to explore, both quota groups below 5%, or agy not DONE twice.
+**User ruling 2026-11-30: every agent is agy** (it spends the other quota; Claude's is the scarce
+one). Masters are not agents and stay Claude. What agy cannot do (it has no commands): resource,
+Portal and live lanes, CLI probes and gates run inline by the master, not by a Claude `worker`.
+Ambiguous design is ruled by the master first, then dispatched. A repo without `.agyignore` gets one
+before the first dispatch. Both quota groups below 5%: ask the user before falling back to Claude.
+agy not DONE twice: re-split the step or park it for a ruling.
 
     python ~/.claude/skills/handoff/scripts/agy_worker.py --repo <repo> --name <lane>         --brief <file> --gate "<offline gate>" --message "<commit subject>"
 
@@ -237,6 +245,43 @@ contract rules):
     Do not touch: <files>
     Conventions: <the few repo rules this step needs, stated here>
     Rulings so far: <any>
+
+## Two-tier masters — M1 / M2 / agy (user ruling 2026-11-30)
+
+For a goal that spans many steps, split the master in two so the expensive model reasons only at
+the edges and the loop runs on a cheap one.
+- **M1**: the user's session, Opus at high effort. Owns the goal: maps the repo, runs the blind
+  probe that measures it (a probe must run commands and only M1 reads it), ranks the findings into
+  plan.md steps with `done when` and rulings, starts M2, answers only `BLOCKED`/`HANDOFF`, reviews
+  the whole range at the end. Only M1 talks to the user.
+- **M2**: a separate session M1 starts with `start_session` (`initiation: user_asked`,
+  `context: fresh`, `use_worktree: false`, Sonnet, effort medium). Runs this file's master loop.
+  It is the only writer of plan.md while it runs; M1 does not edit it meanwhile.
+- **Workers: agy only** (§ agy backend). No Claude subagents under M2.
+
+Protocol:
+- **Brief** (~40 lines): role; first action `Skill handoff` with `workers`; plan range and order;
+  steps to skip (M1 probes, steps waiting on a design ruling); backend; rulings; reporting;
+  context; repo rules. `background` carries the goal and why.
+- **Context pack right after the start** (user ruling: hand over everything that helps, even after
+  the start): evidence paths, findings mapped to steps, code anchors as path:line, known traps with
+  their workarounds, measured numbers. Marked reference only, no reply.
+- **Silent run.** M2 sends M1 nothing until the end. A reversible choice becomes a `Ruling:` line
+  under the step. A design question, ambiguity, or agy not DONE twice becomes `PARKED: <options>`
+  under the step, and M2 continues with the next independent step.
+- **Early messages only** (`SendMessage` to M1): `M2 BLOCKED: <why>` (an ask-list action with
+  nothing else runnable, or both agy quota groups below 5%) and `M2 HANDOFF`.
+- **Final**: one message of 25 lines or fewer, `M2 FINAL · <startHEAD>..<HEAD>`, with lines
+  `closed:` (step, sha, gate), `rulings:`, `parked:`, `friction:`, `agy:` (quota, retries), `open:`.
+- **M2 context**: below 150k continue. From 150k to 250k, at each worker boundary run
+  `load_handoff.py --context`: continue when the remaining steps fit, else drain the lanes,
+  `/handoff`, send `M2 HANDOFF`. 250k is the hard limit. On `M2 HANDOFF`, M1 runs `clear_session`
+  on M2 and sends `continue`; M2 boots on its handoff and the plan.
+- **M1 cost**: the app still notes M1 at M2's first turn and at turns M1's own messages started.
+  M1 answers those with one line and no tool call, and never polls or reads M2's transcript.
+- **M1 at the end**: read the FINAL, `git diff <startHEAD>..HEAD --stat`, and the diff of risky
+  files against the plan's intent. Check M2's rulings and every fixture edit (a fixture changed so
+  a new check passes needs its reason). Rule the parked steps, then plan the next probe or round.
 
 ## Stop rules
 - **Worker**: the `PostToolUse --check-worker` hook adds `Worker checkpoint: ~Xk vs ~Yk fresh
