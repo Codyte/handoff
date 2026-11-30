@@ -1,14 +1,15 @@
 <!-- ====================== BEGIN NAV INDEX ====================== -->
-<!-- NAV INDEX — auto-generated symbol map (refresh via the navindex skill) -->
-<!--   L14     781B  Workers mode — `/handoff workers` -->
-<!--   L26     829B  Prerequisites (check once, at the first boot) -->
-<!--   L36     7.4K  The master loop -->
-<!--   L132    1.8K  Reuse — a related step goes to the warm worker (user ruling 2026-10-16) -->
-<!--   L158    2.0K  Concurrency — lanes -->
-<!--   L182    1.1K  Stop rules -->
-<!--   L197    1.1K  Master turns are the expensive ones -->
-<!--   L212    740B  Anti-patterns -->
-<!--   L222    986B  Measuring a run -->
+<!-- NAV INDEX — auto-generated symbol map (refresh via the navindex skill: https://github.com/Codyte/navindex) -->
+<!--   L15     781B  Workers mode — `/handoff workers` -->
+<!--   L27     829B  Prerequisites (check once, at the first boot) -->
+<!--   L37     7.4K  The master loop -->
+<!--   L133    1.8K  Reuse — a related step goes to the warm worker (user ruling 2026-10-16) -->
+<!--   L159    2.0K  Concurrency — lanes -->
+<!--   L183    3.9K  agy backend: default for offline lanes (user ruling 2026-11-26) -->
+<!--   L239    1.1K  Stop rules -->
+<!--   L254    1.1K  Master turns are the expensive ones -->
+<!--   L269    1.2K  Anti-patterns -->
+<!--   L285    986B  Measuring a run -->
 <!-- ======================= END NAV INDEX ======================= -->
 
 # Workers mode — `/handoff workers`
@@ -195,13 +196,22 @@ Keep the Claude `worker` for: resource/Portal/live lanes, ambiguous design, a re
   worktree: tests that need excluded files must be tolerated by name.
 - Gitignored build inputs (e.g. `lib/`) are absent: the gate links them and unlinks in `finally`.
 - Keep one versioned gate per repo (tia: `scripts/agy-gate.py --check <step check>`), called by its
-  main-checkout path so the lane cannot edit it. Write only the step check each time.
+  main-checkout path so the lane cannot edit it. Write only the step check each time. No gate yet
+  → write a small one (repo build + test, then `-Check <step check>`), pilot it once in a throwaway
+  worktree with the `.agyignore` files removed, commit it (cad: `scripts/agy-gate.ps1`).
+- Baseline proof means reading each failure message, not the exit code: a check can fail for the
+  wrong reason (no live app session, missing input file) and would then never pass. Write the
+  expected error code into both the check and the brief, so agy does not have to guess it.
+- Write the step check with the Write/Edit tools, never `sed` through two shells: a mangled
+  `$tmp\d.dwg` left a stray file in the repo root (cad 2026-11-30).
 - Goal mode: one outcome plus a gate that proves it; agy iterates on the gate errors, the master
   reviews the diff once. Commands, Portal and push stay with the master (a command allow list is no
   boundary in headless agy on Windows 10).
 - The script handles the usual stalls: it forbids workflow and subagent calls in the brief and
   retries after a denial, runs the gate on files left by a run that errored (`warn:` line, read that
   diff with care), falls back to Gemini when the Claude/GPT quota runs out, and removes junctions.
+- Dispatch it alone in its response (nothing parallel): in auto mode a sibling call changed by a
+  hook (RTK) voids the classifier verdict for the whole batch.
 - Run it as one background shell call and end the turn; its report is the worker report. Do not
   read agy's log unless the status is not DONE.
 - agy only reads/edits inside its worktree (commands and outside reads are auto-denied; keep it so).
