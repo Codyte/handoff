@@ -5,7 +5,7 @@
 <!--   L44     7.4K  The master loop -->
 <!--   L140    1.8K  Reuse — a related step goes to the warm worker (user ruling 2026-10-16) -->
 <!--   L166    2.0K  Concurrency — lanes -->
-<!--   L190    5.5K  agy backend: every agent (user rulings 2026-11-26, 2026-11-30) -->
+<!--   L190    5.6K  agy backend: every agent (user rulings 2026-11-26, 2026-11-30) -->
 <!--   L266    2.8K  Two-tier masters — M1 / M2 / agy (user ruling 2026-11-30) -->
 <!--   L304    1.3K  Friction harvest — every worker, every step (user ruling 2026-11-30) -->
 <!--   L325    1.1K  Stop rules -->

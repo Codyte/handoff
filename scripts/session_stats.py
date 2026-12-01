@@ -7,6 +7,13 @@ tokens processed (what every round-trip re-read), output tokens. Subagents (work
 under their session, then a total. The number that decides whether orchestration paid off is
 `processed` of master + workers against a single-session baseline doing the same kind of work.
 """
+# ====================== BEGIN NAV INDEX ======================
+# NAV INDEX — auto-generated symbol map (refresh via the navindex skill: https://github.com/Codyte/navindex)
+#   L23     1.0K  profile
+#   L51     245B  row
+#   L57     938B  main
+# ======================= END NAV INDEX =======================
+
 import glob
 import json
 import os

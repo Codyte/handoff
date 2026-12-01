@@ -15,6 +15,27 @@ because everything agy reads goes to Google. An empty file means "all tracked fi
 Exit 0 = DONE (gate passed, committed). 1 = PARTIAL or FAILED. Merge with merge_lane.py.
 The gate runs agy-written code on this machine: read the diff before running anything riskier.
 """
+# ====================== BEGIN NAV INDEX ======================
+# NAV INDEX — auto-generated symbol map (refresh via the navindex skill: https://github.com/Codyte/navindex)
+#   L48     107B  ALWAYS_EXCLUDED
+#   L49     1.0K  RULES
+#   L63      25B  MIN_QUOTA
+#   L64      84B  FALLBACK_MODEL
+#   L67     175B  find_agy
+#   L72     374B  run
+#   L81     181B  git
+#   L88     611B  call_agy
+#   L104    502B  quota_low
+#   L116    342B  excludes
+#   L124    168B  changed_paths
+#   L129    2.9K  work
+#   L180    338B  unlink_junctions
+#   L189    574B  with_fallback
+#   L201    487B  lane_model
+#   L211    3.7K  selftest
+#   L293    3.9K  main
+# ======================= END NAV INDEX =======================
+
 import argparse
 import json
 import os

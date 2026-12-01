@@ -22,21 +22,22 @@ Measured on tia F123 (2026-09-28): closing a lane by hand took the master ~4 cal
 """
 # ====================== BEGIN NAV INDEX ======================
 # NAV INDEX — auto-generated symbol map (refresh via the navindex skill: https://github.com/Codyte/navindex)
-#   L47      60B  HEADER
-#   L48      54B  NAV_MARK
-#   L49      56B  CONFLICT
-#   L50      81B  NAVINDEX
-#   L53     288B  run
-#   L60     359B  shell
-#   L69     282B  worktree_of
-#   L79     579B  links
-#   L100    222B  unlink
-#   L106    874B  nav_only
-#   L128    881B  regenerate
-#   L147    1.7K  rebase
-#   L175    2.7K  main
-#   L244    1.9K  _selftest
-#   L286    2.8K  _selftest_nav
+#   L48      60B  HEADER
+#   L49      54B  NAV_MARK
+#   L50      56B  CONFLICT
+#   L51      81B  NAVINDEX
+#   L54     288B  run
+#   L61     359B  shell
+#   L70     282B  worktree_of
+#   L80     579B  links
+#   L101    222B  unlink
+#   L107    874B  nav_only
+#   L129    881B  regenerate
+#   L148    417B  dirty_generated
+#   L155    1.7K  rebase
+#   L183    3.3K  main
+#   L261    2.3K  _selftest
+#   L307    2.8K  _selftest_nav
 # ======================= END NAV INDEX =======================
 
 import os

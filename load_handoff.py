@@ -23,7 +23,7 @@ edited one step at a time, injected only while a step is open) and `active.md` (
 session; overwritten every handoff, archived first).
 """
 # ====================== BEGIN NAV INDEX ======================
-# NAV INDEX — auto-generated symbol map (refresh via the navindex skill)
+# NAV INDEX — auto-generated symbol map (refresh via the navindex skill: https://github.com/Codyte/navindex)
 #   L93     101B  _key
 #   L97     337B  _git_root
 #   L107    549B  handoff_file

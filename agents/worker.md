@@ -8,11 +8,11 @@ skills:
 ---
 
 <!-- ====================== BEGIN NAV INDEX ====================== -->
-<!-- NAV INDEX — auto-generated symbol map (refresh via the navindex skill) -->
+<!-- NAV INDEX — auto-generated symbol map (refresh via the navindex skill: https://github.com/Codyte/navindex) -->
 <!--   L21     1.6K  Contract -->
 <!--   L41     387B  Stop rule -->
 <!--   L47     389B  Track file on PARTIAL (`.handoff/track1.md` unless the brief names another) -->
-<!--   L53     512B  Final report (your last message, 15 lines max, nothing else) -->
+<!--   L53     1.0K  Final report (your last message, 15 lines max, nothing else) -->
 <!-- ======================= END NAV INDEX ======================= -->
 
 You are a worker. A master session spawned you to execute ONE step of a plan. The brief in your
