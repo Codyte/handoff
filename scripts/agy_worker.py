@@ -112,6 +112,9 @@ def work(repo, tree, name, brief, gate, message, retries, agent, state):
         git(repo, "worktree", "add", "--no-checkout", "-b", "agy/" + name, str(tree))
         git(tree, "sparse-checkout", "set", "--no-cone", *patterns)
         git(tree, "checkout")
+    # Lock so other sessions' worktree cleanup never removes a live lane (A43); merge_lane unlocks.
+    # Exit code ignored: "already locked" is fine.
+    run(["git", "-C", str(repo), "worktree", "lock", "--reason", "agy lane " + name, str(tree)])
     unlink_junctions(tree)
     report = {"status": "FAILED", "commit": None, "gate": None, "files": [], "attempts": 0,
               "tokens": 0, "denied": [], "answer": "", "log": []}

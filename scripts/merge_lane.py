@@ -237,6 +237,7 @@ def main(argv):
         unlink(p)
         print(f"unlinked {p}")
     if "--keep" not in opts:
+        run(["git", "worktree", "unlock", wt], check=False)  # agy_worker locks lanes (A43)
         run(["git", "worktree", "remove", wt])
         run(["git", "branch", "-d", branch])
         print(f"removed worktree {wt} and branch {branch}")
