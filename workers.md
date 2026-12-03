@@ -2,16 +2,16 @@
 <!-- NAV INDEX — auto-generated symbol map (refresh via the navindex skill: https://github.com/Codyte/navindex) -->
 <!--   L17     898B  Workers mode — `/handoff workers` -->
 <!--   L32     984B  Prerequisites (check once, at the first boot) -->
-<!--   L44     7.4K  The master loop -->
-<!--   L140    1.8K  Reuse — a related step goes to the warm worker (user ruling 2026-10-16) -->
-<!--   L166    2.0K  Concurrency — lanes -->
-<!--   L190    5.6K  agy backend: every agent (user rulings 2026-11-26, 2026-11-30) -->
-<!--   L266    2.8K  Two-tier masters — M1 / M2 / agy (user ruling 2026-11-30) -->
-<!--   L304    1.3K  Friction harvest — every worker, every step (user ruling 2026-11-30) -->
-<!--   L325    1.1K  Stop rules -->
-<!--   L340    1.1K  Master turns are the expensive ones -->
-<!--   L355    1.2K  Anti-patterns -->
-<!--   L371    986B  Measuring a run -->
+<!--   L44    10.0K  The master loop -->
+<!--   L154    2.4K  Reuse — a related step goes to the warm worker (user ruling 2026-10-16) -->
+<!--   L187    2.0K  Concurrency — lanes -->
+<!--   L211    5.6K  agy backend: every agent (user rulings 2026-11-26, 2026-11-30) -->
+<!--   L287    2.8K  Two-tier masters — M1 / M2 / agy (user ruling 2026-11-30) -->
+<!--   L325    1.3K  Friction harvest — every worker, every step (user ruling 2026-11-30) -->
+<!--   L346    1.1K  Stop rules -->
+<!--   L361    1.1K  Master turns are the expensive ones -->
+<!--   L376    1.2K  Anti-patterns -->
+<!--   L392    986B  Measuring a run -->
 <!-- ======================= END NAV INDEX ======================= -->
 
 # Workers mode — `/handoff workers`
@@ -78,12 +78,26 @@ Thinking belongs in rulings.
    - **Opus**: live Portal/device work, ambiguous design, shared code with many callers, or a
      lane Sonnet already failed twice. Opus scores only ~13 points above Sonnet at twice the
      price, so reserve it for work where a wrong guess costs more than the run.
+   - **Antigravity / subagent routing & 2026 cost-benefit ladder (user rulings 2026-12-02, 2026-12-03):**
+     | Tier (`Model`) | Model | Input / Output (per 1M) | Cache Read | T-Bench 4.0 | Relative Cost | Best Use |
+     |---|---|---|---|---|---|---|
+     | `flash_lite` | Gemini Flash-Lite | `$0.25 / $1.50` | `~$0.025` | `~30–35%` | `0.07x` | Mechanical / trivial edits (< 10 calls) |
+     | `flash` | Gemini 4 Hydrogen | `$1.50 / $7.50` | `~$0.075–0.15` | `56.4%` | `0.37x` | Default workhorse (~65–70% of lanes): scripts, tests, docs/schemas, blind probes, 1–2 file C# with clear pattern |
+     | `Sonnet` | Claude Sonnet 5.5 | `$2.00 / $10.00` | `$0.10` | `63.9%` | `0.50x` | High-accuracy coding / multi-file C# (Claude pool; ~1.9 pts below Opus at half price) |
+     | `pro` | Gemini 4 Neon | `$3.00 / $15.00` | `~$0.30` | `61.2%` | `0.75x` | Heavy multi-file C# / ObjectARX / COM transactions on first pass (Gemini pool) |
+     | `Carbon / Opus` | Gemini 4 Carbon / Claude Opus 5.5 | `$4.00 / $20.00` | `$0.20–0.40` | `64.5–65.8%` | `1.00x` | Master Planner M1, ambiguous architecture, critical audits, or double `pro`/Sonnet failure |
+
+     **Measured calibration (`cad` `w54`, `scripts/field-bench.ps1`, 2026-12-03):** `flash` (Gemini 4 Hydrogen) ran 22 turns (`181.9k` fresh in, `2.28M` cache read, `41.1k` out) = **`~$0.92`** API-equivalent (vs **`~$2.46`** on Carbon/Opus — **2.7x cheaper**) and passed first-try.
+     **Break-even rule ("Cheap + Self-Fix" vs "Capable First-Pass"):**
+     $\text{Expected Cost} = C_{\text{worker}} + (1 - p) \cdot C_{\text{fix}}$.
+     - Cheap (`flash`) + 1 warm-cache gate retry (`+$0.12`) wins by ~60% ONLY when (a) a **Rich Initial Context Pack** removes architectural guesswork and (b) the automated gate catches defects immediately.
+     - Capable mid-high tier (`pro` / Sonnet 5.5) wins **on the first pass** whenever a lane spans 3+ source/plugin files, touches ObjectARX/COM transactions, or risks silent bugs — because a failed cheap lane costs 3–5 Master turns (`120k–180k` context, `+$1.20`) plus a second worker rewrite (`+$2.20` ≈ `$4.40` total vs `$1.40–1.85` first-pass).
+     - **Retry cap:** allow at most **1 syntax/contract gate retry** on `flash_lite`/`flash`; never retry a logical/design failure twice on a cheap model — escalate immediately to `pro` / Sonnet.
    Cheap models make the master's verification mandatory, not optional: read the diff against the
    step's intent and run the gate yourself when the worker reports `gate: not run`.
-3. **Brief** (40 lines max; the worker knows nothing else, CLAUDE.md and its agent file aside.
-   Never restate those: lanes and report format are already loaded. Agent files
+3. **Brief** (keep free of redundant boilerplate, but ALWAYS include a **Rich Initial Context Pack** — exact `file:line` symbol anchors from `__navi__.md`, target/language constraints such as `net48` LangVersion 7.3, wiring checklists, domain quirks, and fixture coordinates/paths — so workers spend 0 turns rediscovering what the Master already knows; a lean brief that starves workers burns 10–20 discovery turns). CLAUDE.md and the agent file are already loaded. Agent files
    load at session start, so a rule added to the agent file mid-run reaches this run's workers
-   only through the brief). **Every brief carries the `Method:` line verbatim**, even when the
+   only through the brief. **Every brief carries the `Method:` line verbatim**, even when the
    agent file preloads `onecall`: a project's own `.claude/agents/worker.md` may drop it, and the
    line costs one line against a worker that fires one call per question. The line orders a full
    Read of the skill file, not a summary of it (user ruling 2026-10-27: a worker briefed with the
@@ -161,6 +175,13 @@ its current context per request.
   (§ loop step 5); relatedness is what makes reuse pay.
 - Never reuse across lanes: a resource-lane worker stays in the main checkout and an offline one in
   its worktree.
+- **Antigravity warm-cache rule (user ruling 2026-12-02):** Idle subagents cost zero tokens and
+  keep their prompt cache warm. **Never `kill` finished idle workers prematurely** while further
+  rounds or related follow-up tasks may touch the same files/areas. Before every `invoke_subagent`,
+  run `manage_subagents(list)` and reuse any available idle worker whose prior context covers the
+  target code via `send_message` (rebasing its worktree onto `main` first if needed), skipping
+  duplicate initial mapping. Only kill idle workers once the session/run is done or their cache
+  window / context budget is exhausted.
 - Record the choice in the dispatch line to the user (`reuse w<step>` or `fresh: <reason>`).
 
 ## Concurrency — lanes
