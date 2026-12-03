@@ -30,7 +30,7 @@ master stays small because it only ever reads reports, and verification is the s
 § Two-tier masters.
 
 ## Prerequisites (check once, at the first boot)
-- `load_handoff.py` lives at `~/.claude/skills/handoff/load_handoff.py` (the skill root, not
+- `load_handoff.py` lives at `~/.agents/skills/handoff/load_handoff.py` (the skill root, not
   `scripts/`); every `load_handoff.py` below means that path.
 - An open plan: `load_handoff.py --plan-path` exists with `- [ ]` steps that carry a `done when`.
   No plan → run `/handoff plan` first; orchestrating without a ledger re-dispatches finished work.
@@ -225,7 +225,7 @@ harvest, FINAL draft) and schedule a one-shot check at the reset time (`CronCrea
 false) that sends `continue`. Fall back to Claude only when the wait blocks something urgent.
 agy not DONE twice: re-split the step or park it for a ruling.
 
-    python ~/.claude/skills/handoff/scripts/agy_worker.py --repo <repo> --name <lane>         --brief <file> --gate "<offline gate>" --message "<commit subject>"
+    python ~/.agents/skills/handoff/scripts/agy_worker.py --repo <repo> --name <lane>         --brief <file> --gate "<offline gate>" --message "<commit subject>"
 
 - Before dispatch, prove the gate both ways: it fails on the baseline for the intended reason, and
   every mechanism it uses (reflection, junctions, quoting) has run once successfully. A gate bug

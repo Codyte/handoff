@@ -33,66 +33,66 @@ session; overwritten every handoff, archived first).
 #   L155    512B  review_file
 #   L165    218B  review_note
 #   L171    739B  plan_file
-#   L184    814B  tick_text
-#   L203    635B  tick
-#   L218     59B  _PLAN_OPEN
-#   L219     64B  _PLAN_DONE
-#   L222    802B  plan_state
-#   L239    381B  BOOT_BUDGET
-#   L244     70B  BOOT_BUDGET
-#   L245     79B  ACTIVE_BYTES
-#   L246     97B  STANDING_BYTES
-#   L247     93B  _NAV
-#   L248     46B  _STEP
-#   L251    153B  strip_nav
-#   L256    695B  plan_sections
-#   L278    1.0K  plan_view
-#   L296   1013B  fold_closed_sections
-#   L314    917B  head_drift
-#   L334     81B  REQUIRED
-#   L337    709B  lint
-#   L353    640B  migrate_standing
-#   L368    1.1K  standing_status
-#   L389    1.3K  legacy_note
-#   L409    315B  _archive_dir
-#   L416    280B  _archive_files
-#   L423    107B  _hook_flag
-#   L427    472B  _same_cmd
-#   L436    1.8K  _wire
-#   L472    2.5K  ensure_hook
-#   L511     99B  CTX_WARN_AT
-#   L512    107B  WORKER_WARN_AT
-#   L513    107B  HAIKU_WARN_AT
-#   L514     96B  CTX_WARN_STEP
-#   L515     99B  TURNS_WARN
-#   L516     97B  BOOT_FALLBACK
-#   L517     76B  HANDOFF_OUT
-#   L518    391B  REDERIVE
-#   L522     89B  WORKER_REREAD
-#   L523    281B  WORKER_RAMP
-#   L527    922B  _PRICES
-#   L542    465B  prices
-#   L553    828B  _usage_lines
-#   L575    353B  _tail
-#   L586    181B  _head
-#   L594    315B  context_tokens
-#   L601    597B  boot_context
-#   L614    1.4K  breakeven
-#   L641    1.6K  spawn_session
-#   L667     64B  STATE_DIR
-#   L670    713B  _warn_state
-#   L689    1.1K  check_context
-#   L710    1.9K  check_worker
-#   L745    2.0K  archive_current
-#   L786    270B  _section
-#   L793    843B  resume_skills_note
-#   L808    811B  history
-#   L828    1.2K  open_items
-#   L850   1006B  grep
-#   L871     15K  _selftest
-#   L1112   1.9K  boot_breakdown
-#   L1152   3.3K  main
-#   L1236   2.4K  boot_text
+#   L184    964B  tick_text
+#   L204    775B  tick
+#   L221     59B  _PLAN_OPEN
+#   L222     95B  _PLAN_DONE
+#   L225    802B  plan_state
+#   L242    381B  BOOT_BUDGET
+#   L247     70B  BOOT_BUDGET
+#   L248     79B  ACTIVE_BYTES
+#   L249     97B  STANDING_BYTES
+#   L250     93B  _NAV
+#   L251     47B  _STEP
+#   L254    153B  strip_nav
+#   L259    695B  plan_sections
+#   L281    1.0K  plan_view
+#   L299   1013B  fold_closed_sections
+#   L317    917B  head_drift
+#   L337    169B  REQUIRED
+#   L339    196B  _WRITE
+#   L343    758B  lint_text
+#   L358    763B  lint
+#   L375    1.1K  standing_status
+#   L396    315B  _archive_dir
+#   L403    280B  _archive_files
+#   L410    107B  _hook_flag
+#   L414    472B  _same_cmd
+#   L423    1.8K  _wire
+#   L459    2.5K  ensure_hook
+#   L498     99B  CTX_WARN_AT
+#   L499    107B  WORKER_WARN_AT
+#   L500    107B  HAIKU_WARN_AT
+#   L501     96B  CTX_WARN_STEP
+#   L502     99B  TURNS_WARN
+#   L503     97B  BOOT_FALLBACK
+#   L504     76B  HANDOFF_OUT
+#   L505    391B  REDERIVE
+#   L509     89B  WORKER_REREAD
+#   L510    281B  WORKER_RAMP
+#   L514    922B  _PRICES
+#   L529    465B  prices
+#   L540    828B  _usage_lines
+#   L562    353B  _tail
+#   L573    181B  _head
+#   L581    315B  context_tokens
+#   L588    597B  boot_context
+#   L601    1.4K  breakeven
+#   L628    1.6K  spawn_session
+#   L654     64B  STATE_DIR
+#   L657    713B  _warn_state
+#   L676    1.1K  check_context
+#   L697    1.9K  check_worker
+#   L732    2.0K  archive_current
+#   L773    270B  _section
+#   L780    843B  resume_skills_note
+#   L795    811B  history
+#   L815    1.2K  open_items
+#   L837   1006B  grep
+#   L858     15K  _selftest
+#   L1099   2.5K  boot_breakdown
+#   L1145   3.1K  main
+#   L1228   2.4K  boot_text
 # ======================= END NAV INDEX =======================
 
 import sys, os, json, re, pathlib, datetime
@@ -181,42 +181,45 @@ def plan_file(cwd):
     return handoff_file(cwd).parent / "plan.md"
 
 
-def tick_text(text, step, evidence):
-    """Flip open step `<step>.` to `[x]` and append `evidence: ...` at the end of its block.
-
-    Returns the new text, or None when no open step carries that id. Pure, so --selftest covers it."""
+def tick_text(text, step, evidence, mark="x", label="evidence"):
+    """Flip open step `<step>` to `[x]` (or `[-]`, dropped) and append `<label>: ...` at the end
+    of its block. The id matches `6.`, `11b.`, `**Step 18 —`. Returns None when no open step
+    carries that id. Pure, so --selftest covers it."""
     nl = "\r\n" if "\r\n" in text else "\n"
     lines = text.split(nl)
-    head = re.compile(r"^(\s*[-*]\s*)\[ \](\s*" + re.escape(step) + r"\.\s)")
+    head = re.compile(r"^(\s*[-*]\s*)\[ \](\s*(?:\*\*)?(?:Step\s+)?" + re.escape(step)
+                      + r"(?=\.?[\s:*—-]|\.?$))")
     i = next((n for n, line in enumerate(lines) if head.match(line)), None)
     if i is None:
         return None
     indent = " " * (len(head.match(lines[i]).group(1)) + 4)
-    lines[i] = head.sub(r"\1[x]\2", lines[i], count=1)
+    lines[i] = head.sub(r"\1[" + mark + r"]\2", lines[i], count=1)
     j = i + 1
     while j < len(lines) and lines[j].strip() and not re.match(r"^\s*[-*]\s*\[", lines[j]):
         j += 1
-    lines.insert(j, f"{indent}evidence: {evidence}")
+    lines.insert(j, f"{indent}{label}: {evidence}")
     return nl.join(lines)
 
 
-def tick(cwd, step, evidence):
-    """`--tick <step> <evidence>`: close one plan step in one shell call. Two Edits (flip the box,
-    add the evidence) echo the plan into the master's context twice per step; this echoes nothing."""
+def tick(cwd, step, evidence, drop=False):
+    """`--tick <step> <evidence>` / `--drop <step> <reason>`: close one plan step in one shell
+    call. A dropped step (`[-]`, parked or obsolete) counts as closed, so one dead step no longer
+    keeps a whole plan open and injected forever."""
     p = plan_file(cwd)
     if not p.exists():
         return f"(no plan at {p})"
-    new = tick_text(p.read_text(encoding="utf-8"), step, evidence)
+    new = tick_text(p.read_text(encoding="utf-8"), step, evidence,
+                    *(("-", "dropped") if drop else ()))
     if new is None:
-        return f"(no open step '{step}.' in {p})"
+        return f"(no open step '{step}' in {p})"
     with open(p, "w", encoding="utf-8", newline="") as f:
         f.write(new)
     left = len(_PLAN_OPEN.findall(new))
-    return f"ticked {step} in {p} — {left} open step(s) left"
+    return f"{'dropped' if drop else 'ticked'} {step} in {p} — {left} open step(s) left"
 
 
 _PLAN_OPEN = re.compile(r"^\s*[-*]\s*\[ \]\s*(.+)$", re.M)
-_PLAN_DONE = re.compile(r"^\s*[-*]\s*\[[xX]\]\s*(.+)$", re.M)
+_PLAN_DONE = re.compile(r"^\s*[-*]\s*\[[xX-]\]\s*(.+)$", re.M)   # [-] = dropped, closed too
 
 
 def plan_state(cwd):
@@ -245,7 +248,7 @@ BOOT_BUDGET = int(os.environ.get("HANDOFF_BOOT_BUDGET", BOOT_BUDGET))
 ACTIVE_BYTES = 8_000          # --lint cap for active.md (NAV header excluded)
 STANDING_BYTES = 4_500        # --archive nudges past this; lines alone did not bound long lines
 _NAV = re.compile(r"<!-- =+ BEGIN NAV INDEX =+ -->.*?<!-- =+ END NAV INDEX =+ -->\s*", re.S)
-_STEP = re.compile(r"^\s*[-*]\s*\[[ xX]\]")
+_STEP = re.compile(r"^\s*[-*]\s*\[[ xX-]\]")
 
 
 def strip_nav(txt):
@@ -332,6 +335,24 @@ def head_drift(cwd, txt):
 
 
 REQUIRED = ("Goal", "State", "Briefing", "Next steps", "First call", "Effort")
+# A resume sweep runs before the agent has read the constraints: nothing in it may write.
+_WRITE = re.compile(r"--apply\b|\bgit\s+(push|commit|reset|rebase|merge|checkout)\b|\brebuild\.ps1"
+                    r"|\brelease\.ps1|\brm\s+-|\bRemove-Item\b|\bSet-Content\b|>\s*[\w./\\]")
+
+
+def lint_text(txt, in_repo):
+    """Content checks --lint adds to the section list. Pure, so --selftest covers it."""
+    out = []
+    if in_repo and not re.search(r"HEAD:\s*`?[0-9a-f]{7,40}", txt):
+        out.append("no `HEAD: <sha>` in State — the boot drift check needs it")
+    brief = _section(txt, "Briefing")
+    real = [ln for ln in brief.splitlines() if ln.strip() and "<" not in ln.split(":", 1)[-1][:3]]
+    if re.search(r"^##\s+Briefing", txt, re.M) and len(real) < 2:
+        out.append("Briefing is empty or still the template — answer the successor's questions")
+    bad = _WRITE.search(_section(txt, "First call"))
+    if bad:
+        out.append(f"First call writes (`{bad.group(0).strip()}`) — it must be read-only")
+    return out
 
 
 def lint(cwd):
@@ -346,23 +367,9 @@ def lint(cwd):
     miss = [h for h in REQUIRED if not re.search(r"^##\s+" + re.escape(h), txt, re.M)]
     if miss:
         out.append("missing: " + ", ".join(miss))
+    out += lint_text(txt, _git_root(cwd) is not None)
     out.append(f"boot injection {len(boot_text(cwd).encode('utf-8'))} B (budget {BOOT_BUDGET})")
     return " | ".join(out)
-
-
-def migrate_standing(cwd, txt):
-    """One-time lift: older handoffs carried '## Standing decisions' INSIDE active.md, copied
-    verbatim each session. On the first archive after this upgrade, move it out — no manual step,
-    no lost verdicts. `txt` is the outgoing handoff's text. No-op once standing.md exists."""
-    dest = standing_file(cwd)
-    if dest.exists():
-        return False
-    body = _section(txt, "Standing decisions")
-    if not body:
-        return False
-    dest.write_text("# Standing decisions — persistent constraints for this project\n\n"
-                    + body + "\n", encoding="utf-8")
-    return True
 
 
 def standing_status(cwd):
@@ -384,26 +391,6 @@ def standing_status(cwd):
             f" — re-sent every turn of every future session and it shares the boot budget with the "
             f"handoff. Retire entries whose work is done before writing this handoff — retiring is "
             f"safe, git keeps them (`git log -p` on that file).")
-
-
-def legacy_note(cwd, txt):
-    """What to tell an agent that boots on a handoff still carrying the inline section.
-
-    It resumes from that file long before anything makes it read this skill's SKILL.md, and the
-    instinct the old format trained — copy the section forward verbatim — is exactly what the split
-    removes. So the correction has to ride with the handoff itself. One line, emitted only while a
-    legacy section is actually present, so it self-extinguishes at the next handoff."""
-    if not _section(txt, "Standing decisions"):
-        return ""
-    if standing_file(cwd).exists():
-        return ("NOTE: the '## Standing decisions' section below is a leftover duplicate — "
-                f"{standing_file(cwd)} (injected above) is authoritative. Move any entry that "
-                "exists ONLY in the section into that file, then delete the section from the "
-                "handoff. Never write that section again.")
-    return ("NOTE: the '## Standing decisions' section below is the OLD inline format. Do NOT copy "
-            "it into the next handoff: `/handoff` step 2 (`--archive`) moves it to "
-            ".handoff/standing.md, which is injected on its own from then on. Constraints are "
-            "edited in place there, never rewritten.")
 
 
 def _archive_dir(cwd):
@@ -892,6 +879,18 @@ def _selftest():
     assert plan_view(multi, 5).endswith("# R2\n- [ ] 2. open — done when: y\n(1 open steps — "
                                         "the rest is past the boot budget; Read plan.md)")
     assert strip_nav(multi).startswith("# R1")
+    # [-] drops a step: closed, never injected; ids like `**Step 18 —` resolve; `1` never hits `18`
+    cad = "# P\n- [ ] **Step 18 — lib**\n- [ ] **Step 1 — a**\n"
+    dropped = tick_text(cad, "18", "parked", "-", "dropped")
+    assert "- [-] **Step 18 — lib**\n      dropped: parked\n- [ ] **Step 1 — a**" in dropped, dropped
+    assert "Step 18" not in plan_view(dropped, 10_000)
+    assert tick_text(cad, "1", "e").startswith("# P\n- [ ] **Step 18")      # 1 ≠ 18
+    # lint content checks
+    good = "## State\n- HEAD: `abc1234`\n## Briefing\n- Facts: x.py:3\n- Works: `go`\n## First call\n`git log`\n"
+    assert lint_text(good, True) == [], lint_text(good, True)
+    bad = "## State\n- x\n## Briefing\n- Facts: <what>\n## First call\n`tia run --apply`\n"
+    msgs = " ".join(lint_text(bad, True))
+    assert "HEAD" in msgs and "template" in msgs and "--apply" in msgs, msgs
     note = resume_skills_note("## Skills\n- navindex\n- C:/skills/custom.md\n- -caveman\n")
     assert "navindex" in note and "C:/skills/custom.md" in note, note
     assert "latest user request is unrelated" in note, note
@@ -967,22 +966,15 @@ def _selftest():
         body = arc.read_text(encoding="utf-8")
         assert "1. portal" in body and "- none" in body, body   # tracks folded into the archive
         assert not track_files(td)                              # …and cleared, never stranded
-    # level 0: the section is lifted out of the handoff exactly once, survives --archive, and only
-    # nags about size once past the cap
+    # level 0: survives --archive, and only nags about size once past the cap
     with tempfile.TemporaryDirectory() as td:
         (pathlib.Path(td) / ".git").mkdir()
         d = pathlib.Path(td) / ".handoff"
         d.mkdir()
-        old = "# H\n## Goal\ng\n## Standing decisions (carry forward verbatim)\n- rule A\n## Skills\n- x\n"
-        (d / "active.md").write_text(old, encoding="utf-8")
+        (d / "active.md").write_text("# H\n## Goal\ng\n", encoding="utf-8")
         assert standing_status(td) is None                    # no standing.md yet → silent
-        assert "OLD inline format" in legacy_note(td, old)    # pre-migration: don't carry it fwd
-        assert legacy_note(td, "# H\n## Goal\ng\n") == ""     # clean handoff → nothing to say
-        assert migrate_standing(td, old) is True
-        assert "authoritative" in legacy_note(td, old)        # post-migration: it's a duplicate now
-        assert "- rule A" in standing_file(td).read_text(encoding="utf-8")
-        assert migrate_standing(td, old) is False             # idempotent: never re-lifts/clobbers
-        assert standing_status(td) is None                    # 3 lines, well under the cap
+        standing_file(td).write_text("- rule A\n", encoding="utf-8")
+        assert standing_status(td) is None                    # well under the cap
         standing_file(td).write_text("\n".join(f"- r{i}" for i in range(STANDING_CAP + 1)),
                                      encoding="utf-8")
         assert "cap" in (standing_status(td) or "")           # over cap → prune nudge
@@ -991,11 +983,6 @@ def _selftest():
         standing_file(td).write_text("- never force-push main\n", encoding="utf-8")
         # never archived → --grep must reach it, else a LIVE constraint is the one thing it misses
         assert "LIVE" in grep(td, "force-push") and "force-push main" in grep(td, "force-push")
-        # a project that never had the section gets no standing.md invented for it
-        with tempfile.TemporaryDirectory() as td2:
-            (pathlib.Path(td2) / ".git").mkdir()
-            assert migrate_standing(td2, "# H\n## Goal\ng\n") is False
-            assert not standing_file(td2).exists()
     # review.md: absent → silent; present → printed whole, and archiving never consumes it
     with tempfile.TemporaryDirectory() as td:
         (pathlib.Path(td) / ".git").mkdir()
@@ -1114,8 +1101,9 @@ def boot_breakdown(cwd, b):
     `## Skills` section raises it. Size the files we control (chars/4; good enough to rank them);
     everything else is harness (system prompt, tool schemas, skill catalogue) and not ours to cut."""
     home = pathlib.Path(os.path.expanduser("~")) / ".claude"
-    parts = [("handoff", handoff_file(cwd)),
-             ("standing decisions", standing_file(cwd)),
+    # The handoff row is measured with boot_text(), the exact text the hook injects (NAV headers
+    # stripped, plan cut to open steps), not with the raw files.
+    parts = [("handoff boot injection", boot_text(cwd)),
              ("CLAUDE.md (global)", home / "CLAUDE.md"),
              ("CLAUDE.md (project)", pathlib.Path(cwd) / "CLAUDE.md")]
     try:
@@ -1127,14 +1115,19 @@ def boot_breakdown(cwd, b):
                 continue
             for cand in (home / f"{n}-activate.md", home / "skills" / n / "SKILL.md"):
                 if cand.exists():
-                    parts.append((f"skill: {n}", cand))
+                    # session_inject.py injects front-matter + NAV INDEX only, never the body
+                    txt = cand.read_text(encoding="utf-8", errors="replace")
+                    fm = re.match(r"---\n.*?\n---\n", txt, re.S)
+                    nav = re.search(r"<!-- =+ BEGIN NAV INDEX.*?END NAV INDEX =+ -->", txt, re.S)
+                    head = "".join(m.group(0) for m in (fm, nav) if m)
+                    parts.append((f"skill: {n} (header)", head or txt))
                     break
     except Exception:
         pass
     rows, known = [], 0
     for label, p in parts:
         try:
-            t = len(p.read_text(encoding="utf-8", errors="replace")) // 4
+            t = len(p if isinstance(p, str) else p.read_text(encoding="utf-8", errors="replace")) // 4
         except Exception:
             continue
         known += t
@@ -1163,6 +1156,11 @@ def main():
         args = sys.argv[sys.argv.index("--tick") + 1:][:2]
         print(tick(os.getcwd(), *args) if len(args) == 2 else "(usage: --tick <step> <evidence>)")
         return
+    if "--drop" in sys.argv:
+        args = sys.argv[sys.argv.index("--drop") + 1:][:2]
+        print(tick(os.getcwd(), *args, drop=True) if len(args) == 2
+              else "(usage: --drop <step> <reason>)")
+        return
     if "--path" in sys.argv:
         print(handoff_file(os.getcwd()))
         return
@@ -1182,14 +1180,8 @@ def main():
         return
     if "--archive" in sys.argv:
         cwd = os.getcwd()
-        active = handoff_file(cwd)
-        outgoing = active.read_text(encoding="utf-8") if active.exists() else ""
         dest = archive_current(cwd)
         print(dest if dest else "(no non-empty handoff to archive)")
-        if migrate_standing(cwd, outgoing):
-            print(f"lifted '## Standing decisions' into {standing_file(cwd)} — it is injected at "
-                  "boot from there now. Do NOT copy that section into the new handoff; edit that "
-                  "file in place when a constraint changes.")
         note = standing_status(cwd)
         if note:
             print(note)
@@ -1249,7 +1241,7 @@ def boot_text(cwd):
         age = (datetime.datetime.now() - datetime.datetime.fromtimestamp(f.stat().st_mtime)).days
         # age > 0 guard: a future mtime (clock skew, sync) must not print "-1 days ago"
         when = f"{age} days ago — verify against live state" if age > 0 else "by /handoff"
-        notes = [head_drift(cwd, txt), resume_skills_note(txt), legacy_note(cwd, txt)]
+        notes = [head_drift(cwd, txt), resume_skills_note(txt)]
         tail = (f"# Resuming from saved handoff (written {when}). Continue from here:\n\n"
                 + "".join(n + "\n\n" for n in notes if n) + txt)
     # Over budget with standing + active alone (Antigravity's 9 KB): an overflow injects nothing,

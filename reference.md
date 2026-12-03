@@ -1,10 +1,10 @@
 <!-- ====================== BEGIN NAV INDEX ====================== -->
-<!-- NAV INDEX — auto-generated symbol map (refresh via the navindex skill) -->
+<!-- NAV INDEX — auto-generated symbol map (refresh via the navindex skill: https://github.com/Codyte/navindex) -->
 <!--   L10     193B  /handoff — reference (read on demand) -->
 <!--   L15     2.7K  Context checkpoint (automatic) -->
 <!--   L58     3.5K  Split mode — two agents at once (optional) -->
-<!--   L111    1.1K  Navigate the history -->
-<!--   L128    2.9K  Notes -->
+<!--   L111    1.5K  Navigate the history -->
+<!--   L133    2.9K  Notes -->
 <!-- ======================= END NAV INDEX ======================= -->
 
 # /handoff — reference (read on demand)
@@ -123,7 +123,12 @@ of them, verify against live state (git/.env/etc.) — a handoff reflects the mo
   with date + matching lines. Use to locate when something appeared without grepping by hand. A
   constraint that was *retired* is in git, not here: `git log -p .handoff/standing.md`.
 
-(prefix each with `python "$HOME/.claude/skills/handoff/`)
+- **What the next session will see** → `load_handoff.py --boot` — the exact boot injection
+  (standing + open plan steps + active, NAV headers stripped, Drift line), sized to the host.
+- **Is this handoff fit to resume on** → `load_handoff.py --lint` — size against the caps, missing
+  sections, no `HEAD:`, template-only Briefing, a write in First call.
+
+(prefix each with `python "$HOME/.agents/skills/handoff/`)
 
 ## Notes
 - **Where files live:** inside a git repo → `<repo>/.handoff/active.md`, versioned *with the
