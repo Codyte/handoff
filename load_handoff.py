@@ -24,61 +24,75 @@ session; overwritten every handoff, archived first).
 """
 # ====================== BEGIN NAV INDEX ======================
 # NAV INDEX — auto-generated symbol map (refresh via the navindex skill: https://github.com/Codyte/navindex)
-#   L93     101B  _key
-#   L97     337B  _git_root
-#   L107    549B  handoff_file
-#   L119    381B  track_files
-#   L127     99B  STANDING_CAP
-#   L130    629B  standing_file
-#   L141    512B  review_file
-#   L151    218B  review_note
-#   L157    739B  plan_file
-#   L170    814B  tick_text
-#   L189    635B  tick
-#   L204     59B  _PLAN_OPEN
-#   L205     64B  _PLAN_DONE
-#   L208    514B  plan_state
-#   L222    640B  migrate_standing
-#   L237    954B  standing_status
-#   L255    1.3K  legacy_note
-#   L275    315B  _archive_dir
-#   L282    280B  _archive_files
-#   L289    107B  _hook_flag
-#   L293    472B  _same_cmd
-#   L302    1.8K  _wire
-#   L338    2.5K  ensure_hook
-#   L377     99B  CTX_WARN_AT
-#   L378    107B  WORKER_WARN_AT
-#   L379    107B  HAIKU_WARN_AT
-#   L380     96B  CTX_WARN_STEP
-#   L381     99B  TURNS_WARN
-#   L382     97B  BOOT_FALLBACK
-#   L383     76B  HANDOFF_OUT
-#   L384    391B  REDERIVE
-#   L388     89B  WORKER_REREAD
-#   L389    281B  WORKER_RAMP
-#   L393    922B  _PRICES
-#   L408    465B  prices
-#   L419    828B  _usage_lines
-#   L441    353B  _tail
-#   L452    181B  _head
-#   L460    315B  context_tokens
-#   L467    597B  boot_context
-#   L480    1.4K  breakeven
-#   L507    1.6K  spawn_session
-#   L533     64B  STATE_DIR
-#   L536    713B  _warn_state
-#   L555    1.1K  check_context
-#   L576    1.9K  check_worker
-#   L611    1.8K  archive_current
-#   L648    270B  _section
-#   L655    843B  resume_skills_note
-#   L670    811B  history
-#   L690    1.2K  open_items
-#   L712   1006B  grep
-#   L733     14K  _selftest
-#   L955    1.9K  boot_breakdown
-#   L995    5.1K  main
+#   L107    101B  _key
+#   L111    337B  _git_root
+#   L121    549B  handoff_file
+#   L133    381B  track_files
+#   L141     99B  STANDING_CAP
+#   L144    629B  standing_file
+#   L155    512B  review_file
+#   L165    218B  review_note
+#   L171    739B  plan_file
+#   L184    814B  tick_text
+#   L203    635B  tick
+#   L218     59B  _PLAN_OPEN
+#   L219     64B  _PLAN_DONE
+#   L222    802B  plan_state
+#   L239    381B  BOOT_BUDGET
+#   L244     70B  BOOT_BUDGET
+#   L245     79B  ACTIVE_BYTES
+#   L246     97B  STANDING_BYTES
+#   L247     93B  _NAV
+#   L248     46B  _STEP
+#   L251    153B  strip_nav
+#   L256    695B  plan_sections
+#   L278    1.0K  plan_view
+#   L296   1013B  fold_closed_sections
+#   L314    917B  head_drift
+#   L334     81B  REQUIRED
+#   L337    709B  lint
+#   L353    640B  migrate_standing
+#   L368    1.1K  standing_status
+#   L389    1.3K  legacy_note
+#   L409    315B  _archive_dir
+#   L416    280B  _archive_files
+#   L423    107B  _hook_flag
+#   L427    472B  _same_cmd
+#   L436    1.8K  _wire
+#   L472    2.5K  ensure_hook
+#   L511     99B  CTX_WARN_AT
+#   L512    107B  WORKER_WARN_AT
+#   L513    107B  HAIKU_WARN_AT
+#   L514     96B  CTX_WARN_STEP
+#   L515     99B  TURNS_WARN
+#   L516     97B  BOOT_FALLBACK
+#   L517     76B  HANDOFF_OUT
+#   L518    391B  REDERIVE
+#   L522     89B  WORKER_REREAD
+#   L523    281B  WORKER_RAMP
+#   L527    922B  _PRICES
+#   L542    465B  prices
+#   L553    828B  _usage_lines
+#   L575    353B  _tail
+#   L586    181B  _head
+#   L594    315B  context_tokens
+#   L601    597B  boot_context
+#   L614    1.4K  breakeven
+#   L641    1.6K  spawn_session
+#   L667     64B  STATE_DIR
+#   L670    713B  _warn_state
+#   L689    1.1K  check_context
+#   L710    1.9K  check_worker
+#   L745    2.0K  archive_current
+#   L786    270B  _section
+#   L793    843B  resume_skills_note
+#   L808    811B  history
+#   L828    1.2K  open_items
+#   L850   1006B  grep
+#   L871     15K  _selftest
+#   L1112   1.9K  boot_breakdown
+#   L1152   3.3K  main
+#   L1236   2.4K  boot_text
 # ======================= END NAV INDEX =======================
 
 import sys, os, json, re, pathlib, datetime
@@ -219,6 +233,123 @@ def plan_state(cwd):
     return txt, _PLAN_OPEN.findall(txt), len(_PLAN_DONE.findall(txt))
 
 
+# The harness replaces a SessionStart hook output past ~15.9 KB with a file pointer and a 2 KB
+# preview (measured in session_inject.py) — an oversized boot injects NOTHING. Every byte below
+# is shared by standing + plan + active, so the plan, the only unbounded one, gives way first.
+BOOT_BUDGET = 14_000          # UTF-8 bytes of the whole hook output; margin under the ~15.9 KB wall
+# Hosts without a SessionStart hook (Codex, Cursor, Gemini, Antigravity) read the same text via
+# `--boot`. Antigravity's run_command keeps only ~10.1 KB, so the budget shrinks there (as in oc.py).
+if any(k.startswith("ANTIGRAVITY_") for k in os.environ):
+    BOOT_BUDGET = 9_000
+BOOT_BUDGET = int(os.environ.get("HANDOFF_BOOT_BUDGET", BOOT_BUDGET))
+ACTIVE_BYTES = 8_000          # --lint cap for active.md (NAV header excluded)
+STANDING_BYTES = 4_500        # --archive nudges past this; lines alone did not bound long lines
+_NAV = re.compile(r"<!-- =+ BEGIN NAV INDEX =+ -->.*?<!-- =+ END NAV INDEX =+ -->\s*", re.S)
+_STEP = re.compile(r"^\s*[-*]\s*\[[ xX]\]")
+
+
+def strip_nav(txt):
+    """NAV INDEX headers help a Read; injected at boot they are bytes with no information."""
+    return _NAV.sub("", txt).strip()
+
+
+def plan_sections(txt):
+    """Split a plan on '# ' headings → [(heading_block_lines, [(is_open, step_lines)])].
+    Text before the first heading is returned as a heading-less section."""
+    secs, cur, step = [], None, None
+    for ln in txt.splitlines():
+        if ln.startswith("# "):
+            cur = ([ln], [])
+            secs.append(cur)
+            step = None
+        elif cur is None:
+            cur = ([ln], [])
+            secs.append(cur)
+        elif _STEP.match(ln):
+            step = [ln]
+            cur[1].append((bool(_PLAN_OPEN.match(ln)), step))
+        elif step is not None:
+            step.append(ln)
+        else:
+            cur[0].append(ln)
+    return secs
+
+
+def plan_view(txt, budget):
+    """Open steps only, under their heading: done steps are history the boot never needs.
+    Degrades to one line per open step, then to a count, so the boot never overflows."""
+    secs = [(h, [s for o, s in st if o]) for h, st in plan_sections(strip_nav(txt))]
+    secs = [(h, st) for h, st in secs if st]
+    keep = re.compile(r"^(# |Gate:|Recipe:)")
+    full = "\n\n".join("\n".join([ln for ln in h if keep.match(ln)] + [l for s in st for l in s])
+                       for h, st in secs)
+    if len(full.encode("utf-8")) <= budget:
+        return full
+    short = "\n\n".join("\n".join([h[0]] + [s[0][:200] for s in st]) for h, st in secs)
+    if len(short.encode("utf-8")) <= budget:
+        return short + "\n(step bodies cut for the boot budget — Read plan.md for the one you take)"
+    n = sum(len(st) for _, st in secs)
+    first = f"{secs[0][0][0]}\n{secs[0][1][0][0][:200]}\n" if secs else ""
+    return first + f"({n} open steps — the rest is past the boot budget; Read plan.md)"
+
+
+def fold_closed_sections(cwd):
+    """A plan file that hosts several undertakings never empties: one stale open step keeps every
+    finished round injected and re-read forever. Move each '# ' section with steps, all closed, out
+    of plan.md; return its text for the archive. Sections with an open step stay byte-identical."""
+    p = plan_file(cwd)
+    if not p.exists():
+        return ""
+    secs = plan_sections(p.read_text(encoding="utf-8"))
+    gone = [s for s in secs if s[0][0].startswith("# ") and s[1] and not any(o for o, _ in s[1])]
+    if not gone or len(gone) == len([s for s in secs if s[1]]):
+        return ""                      # nothing closed, or the whole plan is closed (handled apart)
+    flat = lambda s: "\n".join(s[0] + [l for _, st in s[1] for l in st])
+    keep = [s for s in secs if s not in gone]
+    with open(p, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(flat(s) for s in keep).rstrip() + "\n")
+    return "\n\n".join(flat(s).strip() for s in gone)
+
+
+def head_drift(cwd, txt):
+    """'HEAD: <sha>' recorded by the handoff vs the repo now. Commits after it mean the handoff's
+    Next steps may already be done — the 2026-12-03 tia boot resumed a release that had shipped."""
+    m = re.search(r"HEAD:\s*`?([0-9a-f]{7,40})", txt)
+    if not m:
+        return ""
+    import subprocess
+    try:
+        run = lambda *a: subprocess.run(["git", "-C", str(cwd), *a], capture_output=True,
+                                        text=True, timeout=5).stdout.strip()
+        n = run("rev-list", "--count", f"{m.group(1)}..HEAD")
+        if not n.isdigit() or n == "0":
+            return ""
+        log = run("log", "--oneline", "-6", f"{m.group(1)}..HEAD")
+        return (f"**Drift:** {n} commit(s) landed after this handoff (HEAD `{m.group(1)}`). Check "
+                f"them before step 1 — it may already be done:\n{log}")
+    except Exception:
+        return ""
+
+
+REQUIRED = ("Goal", "State", "Briefing", "Next steps", "First call", "Effort")
+
+
+def lint(cwd):
+    """--lint: run after writing active.md. Size against the boot budget, missing sections."""
+    f = handoff_file(cwd)
+    if not f.exists():
+        return f"(no handoff at {f})"
+    txt = strip_nav(f.read_text(encoding="utf-8"))
+    b = len(txt.encode("utf-8"))
+    out = [f"active.md {b} B (cap {ACTIVE_BYTES})" + (" — OVER: move detail to a file named in "
+           "Key files" if b > ACTIVE_BYTES else "")]
+    miss = [h for h in REQUIRED if not re.search(r"^##\s+" + re.escape(h), txt, re.M)]
+    if miss:
+        out.append("missing: " + ", ".join(miss))
+    out.append(f"boot injection {len(boot_text(cwd).encode('utf-8'))} B (budget {BOOT_BUDGET})")
+    return " | ".join(out)
+
+
 def migrate_standing(cwd, txt):
     """One-time lift: older handoffs carried '## Standing decisions' INSIDE active.md, copied
     verbatim each session. On the first archive after this upgrade, move it out — no manual step,
@@ -244,12 +375,15 @@ def standing_status(cwd):
     f = standing_file(cwd)
     if not f.exists():
         return None
-    n = len([ln for ln in f.read_text(encoding="utf-8").splitlines() if ln.strip()])
-    if n <= STANDING_CAP:
+    txt = strip_nav(f.read_text(encoding="utf-8"))
+    n = len([ln for ln in txt.splitlines() if ln.strip()])
+    b = len(txt.encode("utf-8"))
+    if n <= STANDING_CAP and b <= STANDING_BYTES:
         return None
-    return (f"standing.md: {n} non-empty lines (cap {STANDING_CAP}) — re-sent every turn of every "
-            f"future session. Retire entries whose work is done before writing this handoff — "
-            f"retiring is safe, git keeps them (`git log -p` on that file).")
+    return (f"standing.md: {n} non-empty lines / {b} B (cap {STANDING_CAP} lines, {STANDING_BYTES} B)"
+            f" — re-sent every turn of every future session and it shares the boot budget with the "
+            f"handoff. Retire entries whose work is done before writing this handoff — retiring is "
+            f"safe, git keeps them (`git log -p` on that file).")
 
 
 def legacy_note(cwd, txt):
@@ -632,6 +766,10 @@ def archive_current(cwd):
     if pl and not pl[1]:
         txt += f"\n\n<!-- ===== plan.md (completed) ===== -->\n\n{pl[0]}"
         plan_file(cwd).unlink()
+    elif pl:
+        closed = fold_closed_sections(cwd)
+        if closed:
+            txt += f"\n\n<!-- ===== plan.md (closed sections) ===== -->\n\n{closed}"
     arc_dir = _archive_dir(cwd)
     arc_dir.mkdir(parents=True, exist_ok=True)
     stamp = datetime.datetime.now().strftime("%Y-%m-%dT%H%M%S")
@@ -744,6 +882,16 @@ def _selftest():
     assert "- [x] 3b. b\n      — done when: y\n      evidence: c9 ok\n- [ ] 4. c" in ticked, ticked
     assert tick_text(plan, "1", "again") is None           # already closed → refused
     assert tick_text(plan.replace("\n", "\r\n"), "4", "z").endswith("      evidence: z\r\n")
+    # boot view: open steps only, NAV header stripped, degrades instead of overflowing
+    multi = ("<!-- ===== BEGIN NAV INDEX ===== -->\nx\n<!-- ===== END NAV INDEX ===== -->\n"
+             "# R1\nGate: `g`\nprose\n- [x] 1. old\n      evidence: e\n"
+             "# R2\n- [x] 1. done\n- [ ] 2. open — done when: y\n      body line\n")
+    v = plan_view(multi, 10_000)
+    assert v == "# R2\n- [ ] 2. open — done when: y\n      body line", v
+    assert "body line" not in plan_view(multi, 40) and "2. open" in plan_view(multi, 40)
+    assert plan_view(multi, 5).endswith("# R2\n- [ ] 2. open — done when: y\n(1 open steps — "
+                                        "the rest is past the boot budget; Read plan.md)")
+    assert strip_nav(multi).startswith("# R1")
     note = resume_skills_note("## Skills\n- navindex\n- C:/skills/custom.md\n- -caveman\n")
     assert "navindex" in note and "C:/skills/custom.md" in note, note
     assert "latest user request is unrelated" in note, note
@@ -881,6 +1029,15 @@ def _selftest():
         assert plan_file(td).exists()                          # unfinished plan is never eaten
         assert "resume here" in arc.read_text(encoding="utf-8") and tr.exists()  # worker's resume file kept
         plan_file(td).write_text("# Plano\n\n- [x] 1. tudo — done when: pronto\n", encoding="utf-8")
+        # a closed '# ' section leaves plan.md for the archive; the open one stays byte-identical
+        plan_file(td).write_text("# A\n- [x] 1. a\n      evidence: e\n# B\n- [ ] 2. b\n",
+                                 encoding="utf-8")
+        handoff_file(td).write_text("# H\n## Goal\ng\n", encoding="utf-8")
+        arc = archive_current(td)
+        assert "plan.md (closed sections)" in arc.read_text(encoding="utf-8")
+        assert plan_file(td).read_text(encoding="utf-8") == "# B\n- [ ] 2. b\n"
+        assert len(boot_text(td).encode("utf-8")) <= BOOT_BUDGET
+        plan_file(td).write_text("# B\n- [x] 2. b\n", encoding="utf-8")
         assert plan_state(td)[1] == []                         # no open step → finished
         handoff_file(td).write_text("# H2\n## Goal\nfim\n", encoding="utf-8")
         arc = archive_current(td)
@@ -1009,6 +1166,12 @@ def main():
     if "--path" in sys.argv:
         print(handoff_file(os.getcwd()))
         return
+    if "--lint" in sys.argv:
+        print(lint(os.getcwd()))
+        return
+    if "--boot" in sys.argv:               # hook-less hosts: the exact text the hook would inject
+        print(boot_text(os.getcwd()))
+        return
     if "--open" in sys.argv:
         print(open_items(os.getcwd()))
         return
@@ -1067,40 +1230,45 @@ def main():
         cwd = json.load(sys.stdin).get("cwd") or cwd
     except Exception:
         pass
-    # Level 0 first, and independently of the handoff: constraints bind the session even when
-    # there is nothing to resume (fresh project, or the handoff was cleared).
+    print(boot_text(cwd))
+
+
+def boot_text(cwd):
+    """The SessionStart injection. Order: standing (binds even with nothing to resume), plan (the
+    frame), active (the session). Byte budget: active is never cut, standing is capped at
+    --archive time, the plan view degrades to fit what is left."""
     st = standing_file(cwd)
-    stxt = st.read_text(encoding="utf-8").strip() if st.exists() else ""
-    if stxt:
-        print(f"<!-- persistent, project-wide; outlives every session. Binding constraints, not "
-              f"history. Overturned by what you do now? edit {st} and say so in this handoff. -->\n"
-              f"{stxt}\n")
-    # Level 0.5 — the plan, between the constraints and the session state, because it is the frame
-    # the session state sits inside. Injected only while a step is open: a finished plan costs
-    # nothing from the turn it is finished, without anyone having to remember to remove it.
+    stxt = strip_nav(st.read_text(encoding="utf-8")) if st.exists() else ""
+    head = (f"<!-- persistent, project-wide; outlives every session. Binding constraints, not "
+            f"history. Overturned by what you do now? edit {st} and say so in this handoff. -->\n"
+            f"{stxt}\n") if stxt else ""
+    tail = ""
+    f = handoff_file(cwd)
+    txt = strip_nav(f.read_text(encoding="utf-8")) if f.exists() else ""
+    if txt:
+        age = (datetime.datetime.now() - datetime.datetime.fromtimestamp(f.stat().st_mtime)).days
+        # age > 0 guard: a future mtime (clock skew, sync) must not print "-1 days ago"
+        when = f"{age} days ago — verify against live state" if age > 0 else "by /handoff"
+        notes = [head_drift(cwd, txt), resume_skills_note(txt), legacy_note(cwd, txt)]
+        tail = (f"# Resuming from saved handoff (written {when}). Continue from here:\n\n"
+                + "".join(n + "\n\n" for n in notes if n) + txt)
+    # Over budget with standing + active alone (Antigravity's 9 KB): an overflow injects nothing,
+    # so cut standing's tail and say where the rest is. Active is never cut. ponytail: tail cut,
+    # an ordered standing.md (most binding first) would make this lossless.
+    room = BOOT_BUDGET - len(tail.encode("utf-8")) - 400
+    if head and len(head.encode("utf-8")) > room:
+        head = (head.encode("utf-8")[:max(room, 0)].decode("utf-8", "ignore").rsplit("\n", 1)[0]
+                + f"\n(standing.md cut at the boot budget — Read {st} before any write)\n")
+    # Level 0.5 — injected only while a step is open: a finished plan costs nothing.
+    mid = ""
     pl = plan_state(cwd)
     if pl and pl[1]:
-        print(f"<!-- multi-session plan · {pl[2]} done / {len(pl[1])} open · {plan_file(cwd)}\n"
-              f"Resume at the FIRST open step — but check its `done when` before doing it, the "
-              f"step may already be satisfied by work another session finished. Closing a step is "
-              f"an Edit that flips [ ] to [x] and adds the evidence that closed it; never rewrite "
-              f"this file whole, and never restate its steps in the handoff. -->\n{pl[0]}\n")
-    f = handoff_file(cwd)
-    if f.exists():
-        txt = f.read_text(encoding="utf-8").strip()
-        if txt:
-            age = (datetime.datetime.now()
-                   - datetime.datetime.fromtimestamp(f.stat().st_mtime)).days
-            # age > 0 guard: a future mtime (clock skew, sync) must not print "-1 days ago"
-            when = f"{age} days ago — verify against live state" if age > 0 else "by /handoff"
-            print(f"# Resuming from saved handoff (written {when}). Continue from here:\n")
-            note = resume_skills_note(txt)
-            if note:
-                print(note + "\n")
-            note = legacy_note(cwd, txt)
-            if note:
-                print(note + "\n")
-            print(txt)
+        pre = (f"<!-- multi-session plan · {pl[2]} done / {len(pl[1])} open · {plan_file(cwd)} · "
+               f"open steps only. Check a step's `done when` before doing it; close it with "
+               f"`load_handoff.py --tick <step> \"<evidence>\"`, never rewrite the file. -->\n")
+        left = BOOT_BUDGET - len((head + pre + tail).encode("utf-8")) - 4
+        mid = pre + plan_view(pl[0], max(left, 0)) + "\n"
+    return "\n".join(p for p in (head, mid, tail) if p)
 
 
 if __name__ == "__main__":

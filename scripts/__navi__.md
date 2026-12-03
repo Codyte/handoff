@@ -4,7 +4,7 @@
 <!-- ======================= END NAV INDEX ======================= -->
 
 # __navi__ · `scripts/` — 3 files → code symbols / text NAV ranges
-<!-- navindex · 2026-12-01 · DO NOT EDIT BY HAND; regen via navindex skill · https://github.com/Codyte/navindex -->
+<!-- navindex · 2026-12-03 · DO NOT EDIT BY HAND; regen via navindex skill · https://github.com/Codyte/navindex -->
 ↑ repo tree: [`../__navi__.md`](../__navi__.md)
 
 - **agy_worker.py** (367 ln)

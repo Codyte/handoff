@@ -4,16 +4,16 @@ description: Save a compact handoff of the current session (goal, state, decisio
 ---
 
 <!-- ====================== BEGIN NAV INDEX ====================== -->
-<!-- NAV INDEX — auto-generated symbol map (refresh via the navindex skill) -->
+<!-- NAV INDEX — auto-generated symbol map (refresh via the navindex skill: https://github.com/Codyte/navindex) -->
 <!--   L19     534B  /handoff — save session state so `/clear` is free -->
-<!--   L28     801B  Companion skill: navindex -->
-<!--   L39     4.1K  Steps -->
-<!--   L97     5.2K  Format (keep under ~80 lines — a resume cue, not a log) -->
-<!--   L191    3.3K  Levels: `standing.md` (persistent) · `plan.md` (optional) · `active.md` (this session) -->
-<!--   L243    2.9K  Plan mode — `/handoff plan` (optional) -->
-<!--   L294    857B  Skills for the next session (always write this section) -->
-<!--   L307    2.0K  Effort recommendation -->
-<!--   L337    634B  On demand — `reference.md` (read only the section you need) -->
+<!--   L28     223B  Companion skill: navindex -->
+<!--   L33     5.5K  Steps -->
+<!--   L106    3.6K  Format (≤ 8 KB, checked by `--lint` — a briefing, not a log) -->
+<!--   L181    2.5K  Levels: `standing.md` (persistent) · `plan.md` (optional) · `active.md` (this session) -->
+<!--   L219    3.2K  Plan mode — `/handoff plan` (optional) -->
+<!--   L274    838B  Skills for the next session (always write this section) -->
+<!--   L287    2.0K  Effort recommendation -->
+<!--   L317    634B  On demand — `reference.md` (read only the section you need) -->
 <!-- ======================= END NAV INDEX ======================= -->
 
 # /handoff — save session state so `/clear` is free
@@ -27,21 +27,23 @@ and follow it; nothing else in this file is part of the master loop.
 
 ## Companion skill: navindex
 
-For repository navigation and index refreshes, use [Codyte/navindex](https://github.com/Codyte/navindex.git).
-Reuse `~/.agents/skills/navindex` if present. If missing and needed, install with
-`git clone https://github.com/Codyte/navindex.git "$HOME/.agents/skills/navindex"`, then read its
-`SKILL.md`. On Windows the shared root is `$HOME\.agents\skills`; create it if absent. Do not
-overwrite an existing directory or clone a separate copy per host; use a supported discovery
-path or junction. If unavailable, save the handoff with direct file references and note any stale
-indexes. Handoff itself is available at [Codyte/handoff](https://github.com/Codyte/handoff.git),
-normally checked out at `~/.agents/skills/handoff`. Load companion instructions only when needed.
+`~/.agents/skills/navindex` ([Codyte/navindex](https://github.com/Codyte/navindex.git)); clone it
+there if missing. No navindex → write direct `path:line` references instead of folder maps.
 
 ## Steps
 
-0. **Ensure the hooks are installed** (makes the skill self-sufficient on a fresh machine —
+**Any agent host.** The scripts are plain Python; only the automatic boot is host-specific.
+Claude Code gets it from the `SessionStart` hook (step 0). Codex, Cursor, Gemini CLI and
+Antigravity have no such hook: their project instructions (`AGENTS.md`, `GEMINI.md`, a Cursor rule)
+carry one line — *at session start run `python ~/.agents/skills/handoff/load_handoff.py --boot` and
+treat its output as the handoff*. `--boot` prints exactly what the hook injects, sized to the host
+(9 KB budget when `ANTIGRAVITY_*` is set; `HANDOFF_BOOT_BUDGET` overrides). Write the handoff
+host-neutral: no tool names a different host lacks, commands runnable in both bash and pwsh.
+
+0. **Claude Code only — ensure the hooks are installed** (makes the skill self-sufficient on a fresh machine —
    the skill only *writes*; the hooks are what *read* the handoff back and watch the context):
    ```
-   python "$HOME/.claude/skills/handoff/load_handoff.py" --ensure-hook
+   python "$HOME/.agents/skills/handoff/load_handoff.py" --ensure-hook
    ```
    Idempotent: registers the hooks in `~/.claude/settings.json` only if missing, using this
    machine's own absolute path. `SessionStart` (matcher `startup|clear`) injects the handoff at
@@ -51,12 +53,12 @@ normally checked out at `~/.agents/skills/handoff`. Load companion instructions 
    is installed to `~/.claude/agents/`. Older installs are migrated in place. No-op if already correct.
 1. Get the target path (keeps skill + hook in sync):
    ```
-   python "$HOME/.claude/skills/handoff/load_handoff.py" --path
+   python "$HOME/.agents/skills/handoff/load_handoff.py" --path
    ```
    (On Windows the same works via Git Bash; or use the printed absolute path directly.)
 2. **Archive the outgoing handoff** (chronological history) before overwriting:
    ```
-   python "$HOME/.claude/skills/handoff/load_handoff.py" --archive
+   python "$HOME/.agents/skills/handoff/load_handoff.py" --archive
    ```
    Moves the current active handoff (if non-empty) to `handoff/archive/<project>/<timestamp>.md`.
    The archive is **on-demand only** — the hook never loads it, so boot stays lean.
@@ -68,8 +70,15 @@ normally checked out at `~/.agents/skills/handoff`. Load companion instructions 
    and write its result where it says. It is the project's own end-of-session checklist (tia:
    harvest the session's CLI friction from telemetry and fix what is cheap), so each handoff
    improves the project instead of only summarizing it. Never injected at boot; absent → no-op.
-3. **Write** the active file (path from step 1) with the sections below — terse, high-signal, no
-   transcript. Overwrite it (idempotent; one active handoff per project). Splitting the work
+3. **Interview your successor first.** Picture the next agent right after its boot and its first
+   `onecall` sweep, about to start step 1. Write down every question it would ask before acting —
+   where is X, which call works, what was tried, what is still unverified, what must not be
+   touched. Each answer you already hold goes into `## Briefing`, already checked and with its
+   `path:line`. Only what changes by itself (git, a running process, a live app) becomes a piece
+   of `## First call`. The goal: the successor's first edit needs no rediscovery. Then **write**
+   the active file (path from step 1) with the sections below — no transcript, no narrative of how
+   you got there. Overwrite it (idempotent; one active handoff per project). **Then run
+   `load_handoff.py --lint`**: it prints the size against the boot budget and missing sections. Splitting the work
    across two agents that run at the same time → see **Split mode** in `reference.md`.
    Write agent-facing handoff files in English (`active.md`, `standing.md`, `plan.md`, and track
    files), unless the user explicitly requests another language for those files. Preserve literal
@@ -81,7 +90,7 @@ normally checked out at `~/.agents/skills/handoff`. Load companion instructions 
 4. Tell the user it's saved and they can now `/clear`; the next session resumes automatically.
    With **`/handoff -f`** (fast handoff), also run
    ```
-   python "$HOME/.claude/skills/handoff/load_handoff.py" --spawn
+   python "$HOME/.agents/skills/handoff/load_handoff.py" --spawn
    ```
    after writing the file: it opens a new Claude Code session in this same directory, which boots
    with the handoff via the `SessionStart` hook. Then tell the user to `/clear` or close this one —
@@ -94,7 +103,11 @@ normally checked out at `~/.agents/skills/handoff`. Load companion instructions 
 5. **Close with an effort recommendation** for step 1 of *Next steps* — see below. Name the model
    actually in use (the resume session inherits it), so the user can dial it before continuing.
 
-## Format (keep under ~80 lines — a resume cue, not a log)
+## Format (≤ 8 KB, checked by `--lint` — a briefing, not a log)
+
+The harness drops a SessionStart output past ~15.9 KB to a 2 KB preview, so the boot injection
+(standing + open plan steps + this file) is held to 14 KB. Spend the bytes on `## Briefing`; cut
+narrative first. Detail that does not fit goes into a file named in `## Key files`.
 
 ```markdown
 # Handoff · <project> · <date>
@@ -120,6 +133,14 @@ normally checked out at `~/.agents/skills/handoff`. Load companion instructions 
 1. <next concrete action>
 2. ...
 
+## Briefing (step 1)
+<the answers from the successor interview, for step 1 only, each one already verified:>
+- Facts: <what is true, with `path:line`; quote the exact lines when step 1 edits them>
+- Flow: <who calls what, end to end, for the code step 1 touches — every caller of the edited function>
+- Works: <the exact command or call that succeeded, with its key output>
+- Traps: <what cost a retry this session and how to avoid it>
+- Unverified: <assumptions not checked yet, marked as such — never let a guess read as a fact>
+
 ## Key files
 - <path:line — or URL, doc, ticket, dataset, sheet: whatever the work actually lives in> — <what's there>
 - <the `__navi__.md` of each folder the next steps touch — one read orients the resuming session
@@ -144,49 +165,18 @@ orientation sweep>
 
 ### `## First call` — the resume sweep is one command, not ten
 
-Every tool call re-sends the whole context, so the orientation sweep a fresh session fires on boot
-(`git log`, `git status`, the plan, the folder maps, the file step 1 edits) is where the resume
-gives back what `/clear` just saved: ten calls cost ten copies of the window. The handoff already
-knows what the next session must look at, so it writes that sweep **as one command**.
+The successor's orientation sweep (git state, the open plan step, the file step 1 edits) is where a
+resume gives back what `/clear` saved: ten calls re-send the window ten times. Write it as one
+read-only command, built by the `onecall` method (labelled pieces joined with `;`, each bounded,
+slice by text marker, never by line number). Rules specific to the handoff:
 
-Batching is not bulk. The point is to reach the frontier of what can be known **without** the
-information still to be collected — one call goes as far as the dependencies allow, and stops
-there. What decides each piece is whether step 1 needs it, never whether it fits.
-
-**The target is total tokens; call count is only its proxy.** Many lean calls beat one bloated
-batch: a call chain A-Z where every step is filtered costs less than A-C where one step dumps a file
-nobody reads. When a piece would come back big, leave it out of the batch and fetch it later, filtered
-— or not at all.
-
-- **Budget and cap: follow the `onecall` skill** (§ The cap): the result overflows past ~30 000
-  bytes in both shells and the whole result becomes a 2 KB preview. Counting pieces (`wc -c`,
-  `grep -c`, `git status --short`) cost 50-200 bytes; a content sample costs 1-3 KB.
-- **What `SessionStart` already injected does not go in the sweep.** Re-reading the `active.md` the
-  hook has just loaded is the most expensive call available: full price, zero information.
-- **Slice by marker, never by line number.** A line number has to come from an earlier call, which
-  is exactly how one question becomes three; `sed -n '/^## Next steps/,/^## /p'` and
-  `grep -n PATTERN -B 12 file` answer *where* and *what* in the same piece. Anchor on text that does
-  not change: `- [ ]` becomes `- [x]` the moment a step is done, and the slice then returns nothing,
-  silently.
-- **A piece whose size you do not know gets `head -c 400`.** `cat` of a file you have not sized is
-  how a sweep hits the truncation ceiling.
-- **Choose, do not sweep.** A piece that step 1 does not need is noise the resume pays for on every
-  turn afterwards. Four earned pieces beat twelve speculative ones — quantity is not quality. What
-  decides is dependency, not subject: pieces unrelated to each other still belong in the same call,
-  and only a value another piece produces earns a call of its own.
-- **Join with `;` and label each piece by number** (`echo "=== 1 ==="`, `=== 2 ===`, `=== 2.1 ===`
-  for a sub-piece), never `&&` — a missing file must not kill the rest of the batch.
-- **Filter every piece** (`head`, `tail`, `cut`, `grep -n`, a summary flag). Trading ten calls for
-  one giant dump is worse than the ten: the dump sticks in context and is re-sent every turn after.
-- **Only independent pieces.** Anything that needs another piece's output stays out — and where a
-  second pass is unavoidable, ask for a little more in the first pass instead of splitting it in two.
-- **Read-only.** Never a build, a deploy, a migration or a write verb in a resume batch: it runs
-  before the agent has read anything, including the constraints that say what must not be touched.
-- **Real paths, runnable verbatim.** The value is that the resume does not have to work out what to
-  look at first.
-
-The same arithmetic applies during the session, not only at boot. The handoff carries it because
-boot is where it is forgotten.
+- **Only what changes by itself.** A fact you already know goes into `## Briefing`, not into a
+  command the successor must run to learn it again.
+- **Nothing the boot already injected** (`active.md`, `standing.md`, the open plan steps).
+- **Read-only, real paths, runnable verbatim.** No build, deploy or write verb: it runs before the
+  agent has read the constraints.
+- **Bound to the host's cap**: ~25 KB in Claude Code and Codex, ~9 KB in Antigravity
+  (`run_command`). A piece of unknown size gets `head -c 400`.
 
 ## Levels: `standing.md` (persistent) · `plan.md` (optional) · `active.md` (this session)
 
@@ -223,22 +213,8 @@ with it, so a clone carries them. If a fact fits both, it belongs in memory, not
 A project with no constraints yet has no `standing.md` — that's normal; create it the first time a
 verdict actually binds future work.
 
-### Resuming a handoff written in the old format
-
-Old handoffs kept the standing decisions **inside** `active.md`, with the instruction to copy the
-section forward verbatim. If the handoff you booted on has a `## Standing decisions` section, that
-instruction is retired — the boot injection says so too, in one line, so the correction reaches you
-even before this file does. What to do:
-
-- **`standing.md` does not exist yet** → change nothing by hand. Step 2 (`--archive`) lifts the
-  section out on the next handoff, and it is injected on its own from then on. Just **do not write
-  that section into the new `active.md`**.
-- **`standing.md` exists and the handoff still has the section** → the section is a stale duplicate.
-  `standing.md` wins. Move any entry that exists *only* in the section into `standing.md` (with
-  `Edit`), then drop the section. Never write it again.
-
-Either way the section never appears in a handoff you write. A verdict that belongs at level 0 goes
-into `standing.md` with a targeted `Edit`; everything else is level 1 prose.
+A handoff with a `## Standing decisions` section is the retired format: `standing.md` wins,
+`--archive` lifts the section out, and the section never appears in a handoff you write.
 
 ## Plan mode — `/handoff plan` (optional)
 
@@ -280,6 +256,10 @@ Three properties earn the extra file, and each one is a rule:
 **Resuming:** the boot injection points at the first open step. Check its `done when` *before*
 doing it — another session, or another machine, may already have satisfied it.
 
+**Boot shows open steps only**, under their `# ` heading, and degrades to one line per
+step to fit the budget. `--archive` moves every `# ` section whose steps are all closed into the
+archive, so one plan file can host several undertakings without growing at boot.
+
 **Cost is self-limiting.** The plan is injected only while some step is `[ ]`; a fully ticked plan
 stops being injected from that turn on, and the next `--archive` folds it into the archived handoff
 and clears the file. No plan.md at all → nothing about the skill changes.
@@ -301,8 +281,8 @@ context cost.
 The resume cue is deliberately conditional. It tells the next agent to load missing instructions
 when it continues the saved handoff, but it does not claim that every client already injected the
 full skill body. If the latest user request is unrelated to the saved work, those handoff-specific
-skills must not be forced onto it. Claude Code may additionally resolve this section through its
-optional `session_inject.py`; Codex can use its skill catalogue or read the named path explicitly.
+skills must not be forced onto it. Claude Code may resolve this section through `session_inject.py`; other hosts load
+the named skill from their own catalogue or read its path.
 
 ## Effort recommendation
 
