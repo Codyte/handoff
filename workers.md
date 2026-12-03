@@ -2,16 +2,16 @@
 <!-- NAV INDEX — auto-generated symbol map (refresh via the navindex skill: https://github.com/Codyte/navindex) -->
 <!--   L17     898B  Workers mode — `/handoff workers` -->
 <!--   L32     984B  Prerequisites (check once, at the first boot) -->
-<!--   L44    10.0K  The master loop -->
-<!--   L154    2.4K  Reuse — a related step goes to the warm worker (user ruling 2026-10-16) -->
-<!--   L187    2.0K  Concurrency — lanes -->
-<!--   L211    5.6K  agy backend: every agent (user rulings 2026-11-26, 2026-11-30) -->
-<!--   L287    2.8K  Two-tier masters — M1 / M2 / agy (user ruling 2026-11-30) -->
-<!--   L325    1.3K  Friction harvest — every worker, every step (user ruling 2026-11-30) -->
-<!--   L346    1.1K  Stop rules -->
-<!--   L361    1.1K  Master turns are the expensive ones -->
-<!--   L376    1.2K  Anti-patterns -->
-<!--   L392    986B  Measuring a run -->
+<!--   L44      10K  The master loop -->
+<!--   L156    2.4K  Reuse — a related step goes to the warm worker (user ruling 2026-10-16) -->
+<!--   L189    2.0K  Concurrency — lanes -->
+<!--   L213    5.6K  agy backend: every agent (user rulings 2026-11-26, 2026-11-30) -->
+<!--   L289    2.8K  Two-tier masters — M1 / M2 / agy (user ruling 2026-11-30) -->
+<!--   L327    1.3K  Friction harvest — every worker, every step (user ruling 2026-11-30) -->
+<!--   L348    1.1K  Stop rules -->
+<!--   L363    1.1K  Master turns are the expensive ones -->
+<!--   L378    1.2K  Anti-patterns -->
+<!--   L394    986B  Measuring a run -->
 <!-- ======================= END NAV INDEX ======================= -->
 
 # Workers mode — `/handoff workers`
@@ -86,6 +86,8 @@ Thinking belongs in rulings.
      | `Sonnet` | Claude Sonnet 5.5 | `$2.00 / $10.00` | `$0.10` | `63.9%` | `0.50x` | High-accuracy coding / multi-file C# (Claude pool; ~1.9 pts below Opus at half price) |
      | `pro` | Gemini 4 Neon | `$3.00 / $15.00` | `~$0.30` | `61.2%` | `0.75x` | Heavy multi-file C# / ObjectARX / COM transactions on first pass (Gemini pool) |
      | `Carbon / Opus` | Gemini 4 Carbon / Claude Opus 5.5 | `$4.00 / $20.00` | `$0.20–0.40` | `64.5–65.8%` | `1.00x` | Master Planner M1, ambiguous architecture, critical audits, or double `pro`/Sonnet failure |
+
+     **Antigravity quota rule (user ruling 2026-12-03):** Inside Antigravity (`invoke_subagent` / `agy`), use **Google models exclusively** for main orchestration and multi-turn coding/testing lanes (`flash_lite`, `flash` / Hydrogen, `pro` / Neon, Carbon for Master). Do **NOT** route multi-turn or heavy lanes in Antigravity to non-Google models (`Claude` / `GPT`), because Antigravity's non-Google quota cap is very tight and exhausts in a few calls; reserve the small non-Google pool in `agy` only for short, simple 1–2 turn tasks when spreading quota load. (Full Claude Sonnet/Opus lanes apply only when running inside native Claude Code against its own subscription.)
 
      **Measured calibration (`cad` `w54`, `scripts/field-bench.ps1`, 2026-12-03):** `flash` (Gemini 4 Hydrogen) ran 22 turns (`181.9k` fresh in, `2.28M` cache read, `41.1k` out) = **`~$0.92`** API-equivalent (vs **`~$2.46`** on Carbon/Opus — **2.7x cheaper**) and passed first-try.
      **Break-even rule ("Cheap + Self-Fix" vs "Capable First-Pass"):**
