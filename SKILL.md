@@ -5,19 +5,24 @@ description: Save a compact handoff of the current session (goal, state, decisio
 
 <!-- ====================== BEGIN NAV INDEX ====================== -->
 <!-- NAV INDEX — auto-generated symbol map (refresh via the navindex skill: https://github.com/Codyte/navindex) -->
-<!--   L17     508B  /handoff — save session state so `/clear` is free -->
-<!--   L26     562B  Any agent host -->
-<!--   L35     2.1K  Steps -->
-<!--   L63     2.7K  Format (per-host cap — a briefing, not a log) -->
-<!--   L120    1.4K  Levels: `standing.md` · `plan.md` · `inbox/` · `active.md` -->
-<!--   L136    1.1K  Plan mode — `/handoff plan` -->
-<!--   L158    234B  On demand — `reference.md` -->
+<!--   L17     820B  /handoff — save session state so `/clear` is free -->
+<!--   L31     704B  Any agent host -->
+<!--   L42     2.2K  Steps -->
+<!--   L71     2.7K  Format (per-host cap — a briefing, not a log) -->
+<!--   L128    1.4K  Levels: `standing.md` · `plan.md` · `inbox/` · `active.md` -->
+<!--   L144    1.1K  Plan mode — `/handoff plan` -->
+<!--   L166    234B  On demand — `reference.md` -->
 <!-- ======================= END NAV INDEX ======================= -->
 
 # /handoff — save session state so `/clear` is free
 
 `/clear` cuts the cost of a long session but loses the thread. This skill writes a briefing the
 next session boots on, so it starts where this one stopped, with no rediscovery.
+
+**Argument `init` (`/handoff init`)**: run `python ~/.agents/skills/handoff/load_handoff.py --init`
+(or `--check` for read-only) to configure every detected agent host on this machine (Claude Code
+hooks + worker agent, Antigravity `SessionStart` in `~/.gemini/config/hooks.json`, Codex rule +
+skill junctions).
 
 **Argument `workers`** (old name `orchestrate`): read [`workers.md`](workers.md) and follow it;
 nothing else here is part of the master loop. Navigation: `~/.agents/skills/navindex`
@@ -26,17 +31,20 @@ nothing else here is part of the master loop. Navigation: `~/.agents/skills/navi
 ## Any agent host
 
 Scripts are plain Python at `~/.agents/skills/handoff/` (`$H` below). Only the boot differs:
-Claude Code injects it from the `SessionStart` hook; Codex, Cursor, Gemini and Antigravity carry a
+Claude Code and Antigravity inject it automatically from their `SessionStart` hook
+(`~/.claude/settings.json` / `~/.gemini/config/hooks.json`); Codex, Cursor and Gemini CLI carry a
 rule that runs `python $H/load_handoff.py --boot` at session start (global `~/.codex/AGENTS.md`,
-`~/.gemini/config/rules/handoff.md`, per-repo `.cursor/rules/handoff.mdc` — never the shipped
-`AGENTS.md`). `--boot` prints exactly what the hook injects. Write the handoff host-neutral:
+per-repo `.cursor/rules/handoff.mdc` — never the shipped `AGENTS.md`). Run
+`python $H/load_handoff.py --init` once per machine to wire all detected hosts idempotently.
+`--boot` prints exactly what the hook injects. Write the handoff host-neutral:
 commands that run in bash and pwsh, no tool another host lacks.
 
 ## Steps
 
-0. **Claude Code, once per machine:** `python $H/load_handoff.py --ensure-hook` (idempotent;
-   wires `SessionStart` startup|clear, `UserPromptSubmit --check-context`, `PostToolUse
-   --check-worker`, and the `worker` agent).
+0. **Once per machine (`/handoff init`):** `python $H/load_handoff.py --init` (idempotent; wires
+   all detected hosts — Claude Code `SessionStart`/`UserPromptSubmit`/`PostToolUse` + `worker`
+   agent, Antigravity `SessionStart` in `~/.gemini/config/hooks.json`, and Codex bootstrap rule +
+   skill junctions; `--check` for read-only).
 1. `python $H/load_handoff.py --path` → the active file.
 2. `python $H/load_handoff.py --archive` → moves the outgoing handoff to `archive/`, folds fully
    closed plan sections there, and prints a prune nudge if `standing.md` is over its cap (act on

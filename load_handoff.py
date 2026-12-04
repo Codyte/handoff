@@ -24,81 +24,85 @@ session; overwritten every handoff, archived first).
 """
 # ====================== BEGIN NAV INDEX ======================
 # NAV INDEX — auto-generated symbol map (refresh via the navindex skill: https://github.com/Codyte/navindex)
-#   L113    101B  _key
-#   L117    337B  _git_root
-#   L127    549B  handoff_file
-#   L139    381B  track_files
-#   L147     99B  STANDING_CAP
-#   L150    629B  standing_file
-#   L161    512B  review_file
-#   L171    218B  review_note
-#   L177    739B  plan_file
-#   L190    964B  tick_text
-#   L210    775B  tick
-#   L227     59B  _PLAN_OPEN
-#   L228     95B  _PLAN_DONE
-#   L231   1005B  plan_state
-#   L250    540B  HOST_PROFILES
-#   L261    1.1K  load_host_profiles
-#   L288    782B  detect_host
-#   L311    826B  resolve_limits
-#   L328     30B  BOOT_BUDGET
-#   L329     33B  ACTIVE_BYTES
-#   L330     37B  STANDING_BYTES
-#   L331     93B  _NAV
-#   L332     47B  _STEP
-#   L335    153B  strip_nav
-#   L340    695B  plan_sections
-#   L362    1.0K  plan_view
-#   L380   1013B  fold_closed_sections
-#   L398    917B  head_drift
-#   L418    169B  REQUIRED
-#   L420    196B  _WRITE
-#   L424    758B  lint_text
-#   L439    1.0K  lint
-#   L459    1.1K  standing_status
-#   L480    315B  _archive_dir
-#   L487    280B  _archive_files
-#   L494    107B  _hook_flag
-#   L498    472B  _same_cmd
-#   L507    1.8K  _wire
-#   L543    2.5K  ensure_hook
-#   L582     99B  CTX_WARN_AT
-#   L583    107B  WORKER_WARN_AT
-#   L584    107B  HAIKU_WARN_AT
-#   L585     96B  CTX_WARN_STEP
-#   L586     99B  TURNS_WARN
-#   L587     97B  BOOT_FALLBACK
-#   L588     76B  HANDOFF_OUT
-#   L589    391B  REDERIVE
-#   L593     89B  WORKER_REREAD
-#   L594    281B  WORKER_RAMP
-#   L598    922B  _PRICES
-#   L613    465B  prices
-#   L624    828B  _usage_lines
-#   L646    353B  _tail
-#   L657    181B  _head
-#   L665    315B  context_tokens
-#   L672    597B  boot_context
-#   L685    1.4K  breakeven
-#   L712    1.6K  spawn_session
-#   L738     64B  STATE_DIR
-#   L741    713B  _warn_state
-#   L760    1.1K  check_context
-#   L781    1.9K  check_worker
-#   L816    2.0K  archive_current
-#   L857    270B  _section
-#   L864    843B  resume_skills_note
-#   L879    811B  history
-#   L899    1.2K  open_items
-#   L921   1006B  grep
-#   L942     16K  _selftest
-#   L1195   2.5K  boot_breakdown
-#   L1241   156B  _flag_val
-#   L1249   4.1K  main
-#   L1347   2.6K  boot_text
-#   L1388    68B  inbox_dir
-#   L1392   1.2K  inbox_summary
+#   L117    101B  _key
+#   L121    337B  _git_root
+#   L131    549B  handoff_file
+#   L143    381B  track_files
+#   L151     99B  STANDING_CAP
+#   L154    629B  standing_file
+#   L165    512B  review_file
+#   L175    218B  review_note
+#   L181    739B  plan_file
+#   L194    964B  tick_text
+#   L214    775B  tick
+#   L231     59B  _PLAN_OPEN
+#   L232     95B  _PLAN_DONE
+#   L235   1005B  plan_state
+#   L254    540B  HOST_PROFILES
+#   L265    1.1K  load_host_profiles
+#   L292    782B  detect_host
+#   L315    826B  resolve_limits
+#   L332     30B  BOOT_BUDGET
+#   L333     33B  ACTIVE_BYTES
+#   L334     37B  STANDING_BYTES
+#   L335     93B  _NAV
+#   L336     47B  _STEP
+#   L339    153B  strip_nav
+#   L344    695B  plan_sections
+#   L366    1.0K  plan_view
+#   L384   1013B  fold_closed_sections
+#   L402    917B  head_drift
+#   L422    169B  REQUIRED
+#   L424    196B  _WRITE
+#   L428    758B  lint_text
+#   L443    1.0K  lint
+#   L463    1.1K  standing_status
+#   L484    315B  _archive_dir
+#   L491    280B  _archive_files
+#   L498    107B  _hook_flag
+#   L502    472B  _same_cmd
+#   L511    1.8K  _wire
+#   L547    2.5K  ensure_hook
+#   L586    374B  _wire_antigravity
+#   L597    797B  _ensure_skill_link
+#   L624    833B  _ensure_codex_rule
+#   L645    2.6K  init_hosts
+#   L701     99B  CTX_WARN_AT
+#   L702    107B  WORKER_WARN_AT
+#   L703    107B  HAIKU_WARN_AT
+#   L704     96B  CTX_WARN_STEP
+#   L705     99B  TURNS_WARN
+#   L706     97B  BOOT_FALLBACK
+#   L707     76B  HANDOFF_OUT
+#   L708    391B  REDERIVE
+#   L712     89B  WORKER_REREAD
+#   L713    281B  WORKER_RAMP
+#   L717    922B  _PRICES
+#   L732    465B  prices
+#   L743    828B  _usage_lines
+#   L765    353B  _tail
+#   L776    181B  _head
+#   L784    315B  context_tokens
+#   L791    597B  boot_context
+#   L804    1.4K  breakeven
+#   L831    1.6K  spawn_session
+#   L857     64B  STATE_DIR
+#   L860    713B  _warn_state
+#   L879    1.1K  check_context
+#   L900    1.9K  check_worker
+#   L935    2.0K  archive_current
+#   L976    270B  _section
+#   L983    843B  resume_skills_note
+#   L998    811B  history
+#   L1018   1.2K  open_items
+#   L1040  1006B  grep
+#   L1061    17K  _selftest
+#   L1320   2.5K  boot_breakdown
+#   L1366   156B  _flag_val
+#   L1374   4.7K  main
+#   L1486   2.6K  boot_text
+#   L1527    68B  inbox_dir
+#   L1531   1.2K  inbox_summary
 # ======================= END NAV INDEX =======================
 
 import sys, os, json, re, pathlib, datetime
@@ -579,6 +583,121 @@ def ensure_hook(settings=None):
     print(" | ".join(msgs + [agent]) + f" -> {base}")
 
 
+def _wire_antigravity(data, cmd):
+    """Bring Antigravity hooks.json data to the wanted state in place; return ok|repaired|added."""
+    wanted = {"SessionStart": [{"type": "command", "command": cmd}]}
+    cur = data.get("handoff")
+    if cur == wanted:
+        return "ok"
+    had = cur is not None
+    data["handoff"] = wanted
+    return "repaired" if had else "added"
+
+
+def _ensure_skill_link(skills_dir, check=False):
+    skill_dir = pathlib.Path(os.path.abspath(__file__)).parent
+    target = skills_dir / "handoff"
+    if target.exists():
+        try:
+            if target.resolve() == skill_dir.resolve():
+                return "ok"
+        except OSError:
+            pass
+        return "present"
+    if check:
+        return "missing"
+    skills_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        os.symlink(skill_dir, target, target_is_directory=True)
+        return "linked"
+    except OSError:
+        if os.name == "nt":
+            try:
+                import _winapi
+                _winapi.CreateJunction(str(skill_dir), str(target))
+                return "linked"
+            except OSError:
+                pass
+        return "link-failed"
+
+
+def _ensure_codex_rule(agents_md, base, check=False):
+    if agents_md.exists():
+        txt = agents_md.read_text(encoding="utf-8", errors="replace")
+        if "load_handoff.py" in txt:
+            return "ok"
+    else:
+        txt = "# ~/.codex/AGENTS.md\n"
+    if check:
+        return "missing"
+    block = (
+        "\n## Handoff bootstrap\n\n"
+        f"- On the first turn of a new Codex task, if `SessionStart` did not already inject a saved handoff, "
+        f"run `{base} --boot` from the task working directory.\n"
+        "- When output exists, treat it as continuation context, verify it against live files, "
+        "and then follow the latest user request.\n"
+    )
+    agents_md.parent.mkdir(parents=True, exist_ok=True)
+    agents_md.write_text(txt.rstrip() + "\n" + block, encoding="utf-8")
+    return "added"
+
+
+def init_hosts(host="all", check=False, home=None):
+    """Idempotently configure handoff across all detected agent hosts on this machine."""
+    home = pathlib.Path(home) if home else pathlib.Path.home()
+    want = {"claude", "antigravity", "codex"} if host in (None, "all") else {host}
+    script_posix = pathlib.Path(os.path.abspath(__file__)).as_posix()
+    cmd_posix = f'python "{script_posix}"'
+    bad = False
+    ran = False
+    # Claude Code
+    if "claude" in want and (host == "claude" or (home / ".claude").exists()):
+        ran = True
+        c_dir = home / ".claude"
+        s_path = c_dir / "settings.json"
+        lnk = _ensure_skill_link(c_dir / "skills", check=check)
+        if check:
+            ok = s_path.exists() and "load_handoff.py" in s_path.read_text(encoding="utf-8", errors="replace")
+            st = "ok" if ok else "missing"
+            print(f"handoff [claude]: hook={st}, skill={lnk} ({s_path})")
+            if not ok or lnk in ("missing", "link-failed"):
+                bad = True
+        else:
+            ensure_hook(s_path)
+            print(f"handoff [claude]: skill={lnk} ({c_dir / 'skills'})")
+    # Antigravity
+    if "antigravity" in want and (host == "antigravity" or (home / ".gemini" / "config").exists()
+                                  or (home / ".gemini" / "antigravity").exists()):
+        ran = True
+        h_path = home / ".gemini" / "config" / "hooks.json"
+        try:
+            data = json.loads(h_path.read_text(encoding="utf-8")) if h_path.exists() else {}
+            if not isinstance(data, dict):
+                raise ValueError("not a JSON object")
+            st = _wire_antigravity(data, cmd_posix)
+            if not check and st != "ok":
+                h_path.parent.mkdir(parents=True, exist_ok=True)
+                h_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+        except Exception:
+            st = "error"
+            bad = True
+        if check and st != "ok":
+            bad = True
+        print(f"handoff [antigravity]: hook={st}, skill=native(.agents/skills) ({h_path})")
+    # Codex
+    if "codex" in want and (host == "codex" or (home / ".codex").exists()):
+        ran = True
+        x_dir = home / ".codex"
+        lnk = _ensure_skill_link(x_dir / "skills", check=check)
+        rule = _ensure_codex_rule(x_dir / "AGENTS.md", cmd_posix, check=check)
+        if check and (lnk in ("missing", "link-failed") or rule != "ok"):
+            bad = True
+        print(f"handoff [codex]: rule={rule}, skill={lnk} ({x_dir / 'AGENTS.md'})")
+    if not ran:
+        print("handoff init: no supported agent hosts detected")
+    return 1 if bad else 0
+
+
 CTX_WARN_AT = 120_000        # floor: below this a nudge is noise even if breakeven says otherwise
 WORKER_WARN_AT = 200_000     # worker floor: an efficient worker runs to 200k unstopped (user, 2026-09-27)
 HAIKU_WARN_AT = 85_000       # Haiku 5.5 reprices the whole request 5x past 100k and degrades on long runs
@@ -1031,6 +1150,12 @@ def _selftest():
         assert _wire(d, "PostToolUse", None,
                      f'python "{real / "load_handoff.py"}" --check-worker').endswith("already present")
         assert d["hooks"]["PostToolUse"][0]["hooks"][0]["command"] == via, d
+        # Antigravity hooks.json wiring preserves unrelated hooks and repairs stale paths
+        ag = {"onecall": {"PostInvocation": [{"type": "command", "command": "python o.py"}]}}
+        assert _wire_antigravity(ag, "python h.py") == "added" and _wire_antigravity(ag, "python h.py") == "ok"
+        assert "onecall" in ag and ag["handoff"]["SessionStart"][0]["command"] == "python h.py"
+        ag["handoff"]["SessionStart"][0]["command"] = "python old.py"
+        assert _wire_antigravity(ag, "python h.py") == "repaired" and _wire_antigravity(ag, "python h.py") == "ok"
         # unexpected shape (valid JSON, wrong structure) → fail closed, file untouched
         s.write_text('{"hooks": null}', encoding="utf-8")
         ensure_hook(s)
@@ -1264,6 +1389,8 @@ def main():
     if "--selftest" in sys.argv:
         _selftest()
         return
+    if "--init" in sys.argv:
+        sys.exit(init_hosts(host=host_arg or "all", check="--check" in sys.argv))
     if "--ensure-hook" in sys.argv:
         ensure_hook()
         return
@@ -1335,13 +1462,25 @@ def main():
         print(boot_breakdown(os.getcwd(), b))
         return
     # HOOK mode: cwd comes from the SessionStart payload on stdin (fallback to process cwd).
-    cwd = os.getcwd()
+    payload = {}
     try:
-        cwd = json.load(sys.stdin).get("cwd") or cwd
+        raw = json.load(sys.stdin)
+        if isinstance(raw, dict):
+            payload = raw
     except Exception:
         pass
-    _, hlim = resolve_limits(hook_mode=True, host=host_arg, budget=budget_arg)
-    print(boot_text(cwd, budget=hlim["boot"]))
+    is_agy = payload.get("hookEventName") == "SessionStart" or "--antigravity-hook" in sys.argv
+    ws = payload.get("workspacePaths")
+    cwd = payload.get("cwd") or (ws[0] if isinstance(ws, list) and ws else None) or os.getcwd()
+    _, hlim = resolve_limits(hook_mode=True, host=host_arg or ("antigravity" if is_agy else None), budget=budget_arg)
+    txt = boot_text(cwd, budget=hlim["boot"])
+    if is_agy:
+        if txt.strip():
+            print(json.dumps({"injectSteps": [{"systemMessage": {"systemMessage": txt}}]}))
+        else:
+            print("{}")
+    else:
+        print(txt)
 
 
 def boot_text(cwd, budget=None):
