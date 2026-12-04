@@ -7,11 +7,11 @@ description: Save a compact handoff of the current session (goal, state, decisio
 <!-- NAV INDEX — auto-generated symbol map (refresh via the navindex skill: https://github.com/Codyte/navindex) -->
 <!--   L17     508B  /handoff — save session state so `/clear` is free -->
 <!--   L26     562B  Any agent host -->
-<!--   L35     1.7K  Steps -->
-<!--   L59     2.7K  Format (per-host cap — a briefing, not a log) -->
-<!--   L116    946B  Levels: `standing.md` · `plan.md` · `active.md` -->
-<!--   L130    1.1K  Plan mode — `/handoff plan` -->
-<!--   L152    234B  On demand — `reference.md` -->
+<!--   L35     2.1K  Steps -->
+<!--   L63     2.7K  Format (per-host cap — a briefing, not a log) -->
+<!--   L120    1.2K  Levels: `standing.md` · `plan.md` · `inbox/` · `active.md` -->
+<!--   L136    1.1K  Plan mode — `/handoff plan` -->
+<!--   L158    234B  On demand — `reference.md` -->
 <!-- ======================= END NAV INDEX ======================= -->
 
 # /handoff — save session state so `/clear` is free
@@ -49,7 +49,11 @@ commands that run in bash and pwsh, no tool another host lacks.
    edit needs no rediscovery.
 4. **Write** the active file in the format below. English for agent-facing files; literal names,
    paths and quoted output stay as they are. Update `plan.md` in the same breath (`--tick` /
-   `--drop`). Two agents in parallel → **Split mode** in `reference.md`.
+   `--drop`). Also sync **`.handoff/inbox/`**: delete any local inbox `.md` completed in this
+   session, and if this session shipped a cross-CLI improvement (feedback, licensing, packaging,
+   CLI UX), drop one short `<YYYY-MM-DD>-<slug>.md` file into each sibling CLI's `.handoff/inbox/`
+   so their next boot surfaces it automatically. Two agents in parallel → **Split mode** in
+   `reference.md`.
 5. **`python $H/load_handoff.py --lint`** and fix what it reports: size, missing sections, no
    `HEAD:`, template-only Briefing, a write in First call.
 6. Tell the user it is saved and they can `/clear`, with the **effort recommendation** for step 1
@@ -113,7 +117,9 @@ are the bottleneck, so more thinking buys nothing. Split mode: one line per trac
 **Skills section.** One bullet per skill the saved work needs; keep it small (each adds boot
 cost). The boot cue is conditional: an unrelated new request is not forced onto those skills.
 
-## Levels: `standing.md` · `plan.md` · `active.md`
+## Levels: `standing.md` · `plan.md` · `inbox/` · `active.md`
+
+- **`.handoff/inbox/*.md` (level 0.75, optional):** cross-CLI mirrored pendencies (one short `.md` file per item, zero merge conflicts). `load_handoff.py --boot` injects a 1-line summary per file when non-empty (0 bytes when empty). Delete the file once implemented.
 
 | | `standing.md` (level 0) | `plan.md` (level 0.5, optional) | `active.md` (level 1) |
 |---|---|---|---|

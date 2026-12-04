@@ -24,79 +24,81 @@ session; overwritten every handoff, archived first).
 """
 # ====================== BEGIN NAV INDEX ======================
 # NAV INDEX — auto-generated symbol map (refresh via the navindex skill: https://github.com/Codyte/navindex)
-#   L111    101B  _key
-#   L115    337B  _git_root
-#   L125    549B  handoff_file
-#   L137    381B  track_files
-#   L145     99B  STANDING_CAP
-#   L148    629B  standing_file
-#   L159    512B  review_file
-#   L169    218B  review_note
-#   L175    739B  plan_file
-#   L188    964B  tick_text
-#   L208    775B  tick
-#   L225     59B  _PLAN_OPEN
-#   L226     95B  _PLAN_DONE
-#   L229   1005B  plan_state
-#   L248    540B  HOST_PROFILES
-#   L259    1.1K  load_host_profiles
-#   L286    782B  detect_host
-#   L309    826B  resolve_limits
-#   L326     30B  BOOT_BUDGET
-#   L327     33B  ACTIVE_BYTES
-#   L328     37B  STANDING_BYTES
-#   L329     93B  _NAV
-#   L330     47B  _STEP
-#   L333    153B  strip_nav
-#   L338    695B  plan_sections
-#   L360    1.0K  plan_view
-#   L378   1013B  fold_closed_sections
-#   L396    917B  head_drift
-#   L416    169B  REQUIRED
-#   L418    196B  _WRITE
-#   L422    758B  lint_text
-#   L437    1.0K  lint
-#   L457    1.1K  standing_status
-#   L478    315B  _archive_dir
-#   L485    280B  _archive_files
-#   L492    107B  _hook_flag
-#   L496    472B  _same_cmd
-#   L505    1.8K  _wire
-#   L541    2.5K  ensure_hook
-#   L580     99B  CTX_WARN_AT
-#   L581    107B  WORKER_WARN_AT
-#   L582    107B  HAIKU_WARN_AT
-#   L583     96B  CTX_WARN_STEP
-#   L584     99B  TURNS_WARN
-#   L585     97B  BOOT_FALLBACK
-#   L586     76B  HANDOFF_OUT
-#   L587    391B  REDERIVE
-#   L591     89B  WORKER_REREAD
-#   L592    281B  WORKER_RAMP
-#   L596    922B  _PRICES
-#   L611    465B  prices
-#   L622    828B  _usage_lines
-#   L644    353B  _tail
-#   L655    181B  _head
-#   L663    315B  context_tokens
-#   L670    597B  boot_context
-#   L683    1.4K  breakeven
-#   L710    1.6K  spawn_session
-#   L736     64B  STATE_DIR
-#   L739    713B  _warn_state
-#   L758    1.1K  check_context
-#   L779    1.9K  check_worker
-#   L814    2.0K  archive_current
-#   L855    270B  _section
-#   L862    843B  resume_skills_note
-#   L877    811B  history
-#   L897    1.2K  open_items
-#   L919   1006B  grep
-#   L940     16K  _selftest
-#   L1193   2.5K  boot_breakdown
-#   L1239   156B  _flag_val
-#   L1247   4.1K  main
-#   L1345   2.5K  boot_text
+#   L113    101B  _key
+#   L117    337B  _git_root
+#   L127    549B  handoff_file
+#   L139    381B  track_files
+#   L147     99B  STANDING_CAP
+#   L150    629B  standing_file
+#   L161    512B  review_file
+#   L171    218B  review_note
+#   L177    739B  plan_file
+#   L190    964B  tick_text
+#   L210    775B  tick
+#   L227     59B  _PLAN_OPEN
+#   L228     95B  _PLAN_DONE
+#   L231   1005B  plan_state
+#   L250    540B  HOST_PROFILES
+#   L261    1.1K  load_host_profiles
+#   L288    782B  detect_host
+#   L311    826B  resolve_limits
+#   L328     30B  BOOT_BUDGET
+#   L329     33B  ACTIVE_BYTES
+#   L330     37B  STANDING_BYTES
+#   L331     93B  _NAV
+#   L332     47B  _STEP
+#   L335    153B  strip_nav
+#   L340    695B  plan_sections
+#   L362    1.0K  plan_view
+#   L380   1013B  fold_closed_sections
+#   L398    917B  head_drift
+#   L418    169B  REQUIRED
+#   L420    196B  _WRITE
+#   L424    758B  lint_text
+#   L439    1.0K  lint
+#   L459    1.1K  standing_status
+#   L480    315B  _archive_dir
+#   L487    280B  _archive_files
+#   L494    107B  _hook_flag
+#   L498    472B  _same_cmd
+#   L507    1.8K  _wire
+#   L543    2.5K  ensure_hook
+#   L582     99B  CTX_WARN_AT
+#   L583    107B  WORKER_WARN_AT
+#   L584    107B  HAIKU_WARN_AT
+#   L585     96B  CTX_WARN_STEP
+#   L586     99B  TURNS_WARN
+#   L587     97B  BOOT_FALLBACK
+#   L588     76B  HANDOFF_OUT
+#   L589    391B  REDERIVE
+#   L593     89B  WORKER_REREAD
+#   L594    281B  WORKER_RAMP
+#   L598    922B  _PRICES
+#   L613    465B  prices
+#   L624    828B  _usage_lines
+#   L646    353B  _tail
+#   L657    181B  _head
+#   L665    315B  context_tokens
+#   L672    597B  boot_context
+#   L685    1.4K  breakeven
+#   L712    1.6K  spawn_session
+#   L738     64B  STATE_DIR
+#   L741    713B  _warn_state
+#   L760    1.1K  check_context
+#   L781    1.9K  check_worker
+#   L816    2.0K  archive_current
+#   L857    270B  _section
+#   L864    843B  resume_skills_note
+#   L879    811B  history
+#   L899    1.2K  open_items
+#   L921   1006B  grep
+#   L942     16K  _selftest
+#   L1195   2.5K  boot_breakdown
+#   L1241   156B  _flag_val
+#   L1249   4.1K  main
+#   L1347   2.6K  boot_text
+#   L1388    68B  inbox_dir
+#   L1392   1.2K  inbox_summary
 # ======================= END NAV INDEX =======================
 
 import sys, os, json, re, pathlib, datetime
@@ -1378,7 +1380,44 @@ def boot_text(cwd, budget=None):
                f"`load_handoff.py --tick <step> \"<evidence>\"`, never rewrite the file. -->\n")
         left = cap - len((head + pre + tail).encode("utf-8")) - 4
         mid = pre + plan_view(pl[0], max(left, 0)) + "\n"
-    return "\n".join(p for p in (head, mid, tail) if p)
+    # Level 0.75 — cross-CLI / mirrored pendencies in .handoff/inbox/*.md (1 compact line per file; 0 bytes when empty).
+    inbox_block = inbox_summary(cwd)
+    return "\n".join(p for p in (head, mid, inbox_block, tail) if p)
+
+
+def inbox_dir(cwd):
+    return handoff_file(cwd).parent / "inbox"
+
+
+def inbox_summary(cwd):
+    """Compact 1-line-per-file summary of open .handoff/inbox/*.md items; empty string when none."""
+    d = inbox_dir(cwd)
+    if not d.is_dir():
+        return ""
+    items = sorted(p for p in d.glob("*.md") if p.is_file())
+    if not items:
+        return ""
+    lines = [
+        f"<!-- inbox · {len(items)} pending item(s) in {d} · "
+        f"mirror/implement alongside current work when relevant; delete the file once done. -->"
+    ]
+    for p in items[:15]:
+        title = p.stem
+        origin = ""
+        try:
+            for raw in p.read_text(encoding="utf-8", errors="ignore").splitlines():
+                s = raw.strip()
+                if s.startswith("# ") and title == p.stem:
+                    title = s[2:].strip()
+                elif s.lower().startswith("- **origin:**") or s.lower().startswith("origin:"):
+                    origin = " (" + s.split(":", 1)[1].strip().lstrip("*").strip() + ")"
+                    break
+        except OSError:
+            pass
+        lines.append(f"- `{p.name}` — {title}{origin}")
+    if len(items) > 15:
+        lines.append(f"- (+{len(items) - 15} more in {d})")
+    return "\n".join(lines) + "\n"
 
 
 if __name__ == "__main__":
