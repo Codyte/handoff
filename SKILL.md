@@ -9,7 +9,7 @@ description: Save a compact handoff of the current session (goal, state, decisio
 <!--   L26     562B  Any agent host -->
 <!--   L35     2.1K  Steps -->
 <!--   L63     2.7K  Format (per-host cap — a briefing, not a log) -->
-<!--   L120    1.2K  Levels: `standing.md` · `plan.md` · `inbox/` · `active.md` -->
+<!--   L120    1.4K  Levels: `standing.md` · `plan.md` · `inbox/` · `active.md` -->
 <!--   L136    1.1K  Plan mode — `/handoff plan` -->
 <!--   L158    234B  On demand — `reference.md` -->
 <!-- ======================= END NAV INDEX ======================= -->
@@ -119,7 +119,7 @@ cost). The boot cue is conditional: an unrelated new request is not forced onto 
 
 ## Levels: `standing.md` · `plan.md` · `inbox/` · `active.md`
 
-- **`.handoff/inbox/*.md` (level 0.75, optional):** cross-CLI mirrored pendencies (one short `.md` file per item, zero merge conflicts). `load_handoff.py --boot` injects a 1-line summary per file when non-empty (0 bytes when empty). Delete the file once implemented.
+- **`.handoff/inbox/*.md` (level 0.75, optional):** cross-CLI mirrored pendencies (one short `.md` file per item, zero merge conflicts). `load_handoff.py --boot` injects a 1-line summary per file when non-empty (0 bytes when empty). **Ownership rule:** any agent may *drop* a new `<YYYY-MM-DD>-<slug>.md` into a sibling repo's `.handoff/inbox/` (never editing/deleting existing files there); **only the agent working inside that repo itself** may apply and delete files from its own `.handoff/inbox/`.
 
 | | `standing.md` (level 0) | `plan.md` (level 0.5, optional) | `active.md` (level 1) |
 |---|---|---|---|
