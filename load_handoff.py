@@ -24,75 +24,79 @@ session; overwritten every handoff, archived first).
 """
 # ====================== BEGIN NAV INDEX ======================
 # NAV INDEX — auto-generated symbol map (refresh via the navindex skill: https://github.com/Codyte/navindex)
-#   L107    101B  _key
-#   L111    337B  _git_root
-#   L121    549B  handoff_file
-#   L133    381B  track_files
-#   L141     99B  STANDING_CAP
-#   L144    629B  standing_file
-#   L155    512B  review_file
-#   L165    218B  review_note
-#   L171    739B  plan_file
-#   L184    964B  tick_text
-#   L204    775B  tick
-#   L221     59B  _PLAN_OPEN
-#   L222     95B  _PLAN_DONE
-#   L225    802B  plan_state
-#   L242    381B  BOOT_BUDGET
-#   L247     70B  BOOT_BUDGET
-#   L248     79B  ACTIVE_BYTES
-#   L249     97B  STANDING_BYTES
-#   L250     93B  _NAV
-#   L251     47B  _STEP
-#   L254    153B  strip_nav
-#   L259    695B  plan_sections
-#   L281    1.0K  plan_view
-#   L299   1013B  fold_closed_sections
-#   L317    917B  head_drift
-#   L337    169B  REQUIRED
-#   L339    196B  _WRITE
-#   L343    758B  lint_text
-#   L358    763B  lint
-#   L375    1.1K  standing_status
-#   L396    315B  _archive_dir
-#   L403    280B  _archive_files
-#   L410    107B  _hook_flag
-#   L414    472B  _same_cmd
-#   L423    1.8K  _wire
-#   L459    2.5K  ensure_hook
-#   L498     99B  CTX_WARN_AT
-#   L499    107B  WORKER_WARN_AT
-#   L500    107B  HAIKU_WARN_AT
-#   L501     96B  CTX_WARN_STEP
-#   L502     99B  TURNS_WARN
-#   L503     97B  BOOT_FALLBACK
-#   L504     76B  HANDOFF_OUT
-#   L505    391B  REDERIVE
-#   L509     89B  WORKER_REREAD
-#   L510    281B  WORKER_RAMP
-#   L514    922B  _PRICES
-#   L529    465B  prices
-#   L540    828B  _usage_lines
-#   L562    353B  _tail
-#   L573    181B  _head
-#   L581    315B  context_tokens
-#   L588    597B  boot_context
-#   L601    1.4K  breakeven
-#   L628    1.6K  spawn_session
-#   L654     64B  STATE_DIR
-#   L657    713B  _warn_state
-#   L676    1.1K  check_context
-#   L697    1.9K  check_worker
-#   L732    2.0K  archive_current
-#   L773    270B  _section
-#   L780    843B  resume_skills_note
-#   L795    811B  history
-#   L815    1.2K  open_items
-#   L837   1006B  grep
-#   L858     15K  _selftest
-#   L1099   2.5K  boot_breakdown
-#   L1145   3.1K  main
-#   L1228   2.4K  boot_text
+#   L111    101B  _key
+#   L115    337B  _git_root
+#   L125    549B  handoff_file
+#   L137    381B  track_files
+#   L145     99B  STANDING_CAP
+#   L148    629B  standing_file
+#   L159    512B  review_file
+#   L169    218B  review_note
+#   L175    739B  plan_file
+#   L188    964B  tick_text
+#   L208    775B  tick
+#   L225     59B  _PLAN_OPEN
+#   L226     95B  _PLAN_DONE
+#   L229   1005B  plan_state
+#   L248    540B  HOST_PROFILES
+#   L259    1.1K  load_host_profiles
+#   L286    782B  detect_host
+#   L309    826B  resolve_limits
+#   L326     30B  BOOT_BUDGET
+#   L327     33B  ACTIVE_BYTES
+#   L328     37B  STANDING_BYTES
+#   L329     93B  _NAV
+#   L330     47B  _STEP
+#   L333    153B  strip_nav
+#   L338    695B  plan_sections
+#   L360    1.0K  plan_view
+#   L378   1013B  fold_closed_sections
+#   L396    917B  head_drift
+#   L416    169B  REQUIRED
+#   L418    196B  _WRITE
+#   L422    758B  lint_text
+#   L437    1.0K  lint
+#   L457    1.1K  standing_status
+#   L478    315B  _archive_dir
+#   L485    280B  _archive_files
+#   L492    107B  _hook_flag
+#   L496    472B  _same_cmd
+#   L505    1.8K  _wire
+#   L541    2.5K  ensure_hook
+#   L580     99B  CTX_WARN_AT
+#   L581    107B  WORKER_WARN_AT
+#   L582    107B  HAIKU_WARN_AT
+#   L583     96B  CTX_WARN_STEP
+#   L584     99B  TURNS_WARN
+#   L585     97B  BOOT_FALLBACK
+#   L586     76B  HANDOFF_OUT
+#   L587    391B  REDERIVE
+#   L591     89B  WORKER_REREAD
+#   L592    281B  WORKER_RAMP
+#   L596    922B  _PRICES
+#   L611    465B  prices
+#   L622    828B  _usage_lines
+#   L644    353B  _tail
+#   L655    181B  _head
+#   L663    315B  context_tokens
+#   L670    597B  boot_context
+#   L683    1.4K  breakeven
+#   L710    1.6K  spawn_session
+#   L736     64B  STATE_DIR
+#   L739    713B  _warn_state
+#   L758    1.1K  check_context
+#   L779    1.9K  check_worker
+#   L814    2.0K  archive_current
+#   L855    270B  _section
+#   L862    843B  resume_skills_note
+#   L877    811B  history
+#   L897    1.2K  open_items
+#   L919   1006B  grep
+#   L940     16K  _selftest
+#   L1193   2.5K  boot_breakdown
+#   L1239   156B  _flag_val
+#   L1247   4.1K  main
+#   L1345   2.5K  boot_text
 # ======================= END NAV INDEX =======================
 
 import sys, os, json, re, pathlib, datetime
@@ -236,17 +240,92 @@ def plan_state(cwd):
     return txt, _PLAN_OPEN.findall(txt), len(_PLAN_DONE.findall(txt))
 
 
-# The harness replaces a SessionStart hook output past ~15.9 KB with a file pointer and a 2 KB
-# preview (measured in session_inject.py) — an oversized boot injects NOTHING. Every byte below
-# is shared by standing + plan + active, so the plan, the only unbounded one, gives way first.
-BOOT_BUDGET = 14_000          # UTF-8 bytes of the whole hook output; margin under the ~15.9 KB wall
-# Hosts without a SessionStart hook (Codex, Cursor, Gemini, Antigravity) read the same text via
-# `--boot`. Antigravity's run_command keeps only ~10.1 KB, so the budget shrinks there (as in oc.py).
-if any(k.startswith("ANTIGRAVITY_") for k in os.environ):
-    BOOT_BUDGET = 9_000
-BOOT_BUDGET = int(os.environ.get("HANDOFF_BOOT_BUDGET", BOOT_BUDGET))
-ACTIVE_BYTES = 8_000          # --lint cap for active.md (NAV header excluded)
-STANDING_BYTES = 4_500        # --archive nudges past this; lines alone did not bound long lines
+# Per-host boot budgets (UTF-8 bytes). Hosts differ sharply in how much stdout one call delivers
+# before truncation: Antigravity run_command truncates at ~10.1 KB, Claude Code SessionStart hook
+# collapses past ~15.9 KB, while Claude/Codex/Cursor/Gemini shell `--boot` accepts ~25 KB+ (onecall).
+# Override any host in `<skill_dir>/hosts.json` (or `~/.handoff-hosts.json`), via `HANDOFF_HOST` /
+# `HANDOFF_BOOT_BUDGET` / `HANDOFF_ACTIVE_BYTES`, or via `--host <name>` / `--budget <bytes>`.
+HOST_PROFILES = {
+    "antigravity": {"boot":  9_000, "active":  8_000, "standing": 4_500},
+    "claude-hook": {"boot": 14_000, "active":  8_000, "standing": 4_500},
+    "claude":      {"boot": 24_000, "active": 14_000, "standing": 6_000},
+    "codex":       {"boot": 24_000, "active": 14_000, "standing": 6_000},
+    "cursor":      {"boot": 24_000, "active": 14_000, "standing": 6_000},
+    "gemini":      {"boot": 24_000, "active": 14_000, "standing": 6_000},
+    "default":     {"boot": 14_000, "active":  8_000, "standing": 4_500},
+}
+
+
+def load_host_profiles(extra_paths=None):
+    """Merge built-in HOST_PROFILES with optional JSON overrides (`hosts.json` beside this script
+    or `~/.handoff-hosts.json`). Invalid or missing files are ignored."""
+    profiles = {k: dict(v) for k, v in HOST_PROFILES.items()}
+    paths = extra_paths if extra_paths is not None else (
+        pathlib.Path(__file__).resolve().parent / "hosts.json",
+        pathlib.Path(os.path.expanduser("~")) / ".handoff-hosts.json",
+    )
+    for p in paths:
+        try:
+            data = json.loads(pathlib.Path(p).read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        if not isinstance(data, dict):
+            continue
+        for name, cfg in data.items():
+            if not isinstance(cfg, dict):
+                continue
+            base = dict(profiles.get(name, profiles["default"]))
+            for key in ("boot", "active", "standing"):
+                val = cfg.get(key)
+                if isinstance(val, int) and val > 0:
+                    base[key] = val
+            profiles[name] = base
+    return profiles
+
+
+def detect_host(env=None, hook_mode=False, explicit=None):
+    """Detect the active agent host from CLI flag, `HANDOFF_HOST`, or harness environment."""
+    e = os.environ if env is None else env
+    if explicit:
+        return explicit.strip().lower()
+    forced = e.get("HANDOFF_HOST", "").strip().lower()
+    if forced:
+        return forced
+    if any(k.startswith("ANTIGRAVITY_") for k in e):
+        return "antigravity"
+    if hook_mode:
+        return "claude-hook"
+    if any(k.startswith("CLAUDE") for k in e):
+        return "claude"
+    if any(k.startswith("CODEX_") for k in e):
+        return "codex"
+    if any(k.startswith("CURSOR_") for k in e):
+        return "cursor"
+    if any(k.startswith("GEMINI_") for k in e):
+        return "gemini"
+    return "default"
+
+
+def resolve_limits(env=None, hook_mode=False, host=None, budget=None, extra_paths=None):
+    """Return `(host_name, {"boot": int, "active": int, "standing": int})` for the active host."""
+    e = os.environ if env is None else env
+    profiles = load_host_profiles(extra_paths)
+    name = detect_host(e, hook_mode=hook_mode, explicit=host)
+    lim = dict(profiles.get(name, profiles["default"]))
+    for env_key, lim_key in (("HANDOFF_BOOT_BUDGET", "boot"), ("HANDOFF_ACTIVE_BYTES", "active"),
+                             ("HANDOFF_STANDING_BYTES", "standing")):
+        raw = str(e.get(env_key, "")).strip()
+        if raw.isdigit() and int(raw) > 0:
+            lim[lim_key] = int(raw)
+    if isinstance(budget, int) and budget > 0:
+        lim["boot"] = budget
+    return name, lim
+
+
+HOST_NAME, _LIMITS = resolve_limits()
+BOOT_BUDGET = _LIMITS["boot"]
+ACTIVE_BYTES = _LIMITS["active"]
+STANDING_BYTES = _LIMITS["standing"]
 _NAV = re.compile(r"<!-- =+ BEGIN NAV INDEX =+ -->.*?<!-- =+ END NAV INDEX =+ -->\s*", re.S)
 _STEP = re.compile(r"^\s*[-*]\s*\[[ xX-]\]")
 
@@ -355,20 +434,23 @@ def lint_text(txt, in_repo):
     return out
 
 
-def lint(cwd):
-    """--lint: run after writing active.md. Size against the boot budget, missing sections."""
+def lint(cwd, host=None, budget=None):
+    """--lint: run after writing active.md. Size against the active host's boot budget, missing sections."""
     f = handoff_file(cwd)
     if not f.exists():
         return f"(no handoff at {f})"
+    hname, lim = resolve_limits(host=host, budget=budget) if (host or budget) else (HOST_NAME, {
+        "boot": BOOT_BUDGET, "active": ACTIVE_BYTES, "standing": STANDING_BYTES})
     txt = strip_nav(f.read_text(encoding="utf-8"))
     b = len(txt.encode("utf-8"))
-    out = [f"active.md {b} B (cap {ACTIVE_BYTES})" + (" — OVER: move detail to a file named in "
-           "Key files" if b > ACTIVE_BYTES else "")]
+    out = [f"active.md {b} B (cap {lim['active']})" + (" — OVER: move detail to a file named in "
+           "Key files" if b > lim["active"] else "")]
     miss = [h for h in REQUIRED if not re.search(r"^##\s+" + re.escape(h), txt, re.M)]
     if miss:
         out.append("missing: " + ", ".join(miss))
     out += lint_text(txt, _git_root(cwd) is not None)
-    out.append(f"boot injection {len(boot_text(cwd).encode('utf-8'))} B (budget {BOOT_BUDGET})")
+    out.append(f"boot injection {len(boot_text(cwd, budget=lim['boot']).encode('utf-8'))} B "
+               f"(budget {lim['boot']}, host={hname})")
     return " | ".join(out)
 
 
@@ -1093,6 +1175,18 @@ def _selftest():
             assert run({**base, "agent_id": "Y"}) == ""             # 250k: ramp makes it ~11 turns → runs on
         finally:
             STATE_DIR = keep
+    # modular per-host budget resolution
+    assert resolve_limits({"ANTIGRAVITY_AGENT": "1"}) == ("antigravity", {"boot": 9_000, "active": 8_000, "standing": 4_500})
+    assert resolve_limits({"CLAUDECODE": "1"}) == ("claude", {"boot": 24_000, "active": 14_000, "standing": 6_000})
+    assert resolve_limits({"CLAUDECODE": "1"}, hook_mode=True) == ("claude-hook", {"boot": 14_000, "active": 8_000, "standing": 4_500})
+    assert resolve_limits({"CODEX_SANDBOX": "1"})[1]["boot"] == 24_000
+    assert resolve_limits({"ANTIGRAVITY_AGENT": "1", "HANDOFF_HOST": "claude"})[1]["boot"] == 24_000
+    assert resolve_limits({"ANTIGRAVITY_AGENT": "1"}, budget=12_000)[1]["boot"] == 12_000
+    with tempfile.TemporaryDirectory() as td:
+        cfg = pathlib.Path(td) / "hosts.json"
+        cfg.write_text(json.dumps({"claude": {"boot": 25_000}, "myagent": {"boot": 18_000, "active": 10_000}}), encoding="utf-8")
+        assert resolve_limits({"CLAUDECODE": "1"}, extra_paths=(cfg,))[1]["boot"] == 25_000
+        assert resolve_limits({}, host="myagent", extra_paths=(cfg,)) == ("myagent", {"boot": 18_000, "active": 10_000, "standing": 4_500})
     print("selftest ok")
 
 
@@ -1142,7 +1236,29 @@ def boot_breakdown(cwd, b):
     return "\n".join(out)
 
 
+def _flag_val(argv, flag):
+    if flag in argv:
+        i = argv.index(flag)
+        if i + 1 < len(argv):
+            return argv[i + 1]
+    return None
+
+
 def main():
+    global HOST_NAME, BOOT_BUDGET, ACTIVE_BYTES, STANDING_BYTES
+    host_arg = _flag_val(sys.argv, "--host")
+    budget_raw = _flag_val(sys.argv, "--budget")
+    budget_arg = int(budget_raw) if (budget_raw and budget_raw.isdigit() and int(budget_raw) > 0) else None
+    if "--hosts" in sys.argv:
+        hname, lim = resolve_limits(host=host_arg, budget=budget_arg)
+        print(f"active host: {hname} | boot={lim['boot']} B | active={lim['active']} B | standing={lim['standing']} B")
+        for k, v in load_host_profiles().items():
+            mark = "*" if k == hname else " "
+            print(f" {mark} {k:12} boot={v['boot']:6} B  active={v['active']:6} B  standing={v['standing']:5} B")
+        return
+    if host_arg or budget_arg:
+        HOST_NAME, lim = resolve_limits(host=host_arg, budget=budget_arg)
+        BOOT_BUDGET, ACTIVE_BYTES, STANDING_BYTES = lim["boot"], lim["active"], lim["standing"]
     if "--selftest" in sys.argv:
         _selftest()
         return
@@ -1165,7 +1281,7 @@ def main():
         print(handoff_file(os.getcwd()))
         return
     if "--lint" in sys.argv:
-        print(lint(os.getcwd()))
+        print(lint(os.getcwd(), host=host_arg, budget=budget_arg))
         return
     if "--boot" in sys.argv:               # hook-less hosts: the exact text the hook would inject
         print(boot_text(os.getcwd()))
@@ -1222,13 +1338,15 @@ def main():
         cwd = json.load(sys.stdin).get("cwd") or cwd
     except Exception:
         pass
-    print(boot_text(cwd))
+    _, hlim = resolve_limits(hook_mode=True, host=host_arg, budget=budget_arg)
+    print(boot_text(cwd, budget=hlim["boot"]))
 
 
-def boot_text(cwd):
+def boot_text(cwd, budget=None):
     """The SessionStart injection. Order: standing (binds even with nothing to resume), plan (the
     frame), active (the session). Byte budget: active is never cut, standing is capped at
     --archive time, the plan view degrades to fit what is left."""
+    cap = BOOT_BUDGET if budget is None else budget
     st = standing_file(cwd)
     stxt = strip_nav(st.read_text(encoding="utf-8")) if st.exists() else ""
     head = (f"<!-- persistent, project-wide; outlives every session. Binding constraints, not "
@@ -1247,7 +1365,7 @@ def boot_text(cwd):
     # Over budget with standing + active alone (Antigravity's 9 KB): an overflow injects nothing,
     # so cut standing's tail and say where the rest is. Active is never cut. ponytail: tail cut,
     # an ordered standing.md (most binding first) would make this lossless.
-    room = BOOT_BUDGET - len(tail.encode("utf-8")) - 400
+    room = cap - len(tail.encode("utf-8")) - 400
     if head and len(head.encode("utf-8")) > room:
         head = (head.encode("utf-8")[:max(room, 0)].decode("utf-8", "ignore").rsplit("\n", 1)[0]
                 + f"\n(standing.md cut at the boot budget — Read {st} before any write)\n")
@@ -1258,7 +1376,7 @@ def boot_text(cwd):
         pre = (f"<!-- multi-session plan · {pl[2]} done / {len(pl[1])} open · {plan_file(cwd)} · "
                f"open steps only. Check a step's `done when` before doing it; close it with "
                f"`load_handoff.py --tick <step> \"<evidence>\"`, never rewrite the file. -->\n")
-        left = BOOT_BUDGET - len((head + pre + tail).encode("utf-8")) - 4
+        left = cap - len((head + pre + tail).encode("utf-8")) - 4
         mid = pre + plan_view(pl[0], max(left, 0)) + "\n"
     return "\n".join(p for p in (head, mid, tail) if p)
 

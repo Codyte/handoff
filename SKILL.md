@@ -8,10 +8,10 @@ description: Save a compact handoff of the current session (goal, state, decisio
 <!--   L17     508B  /handoff — save session state so `/clear` is free -->
 <!--   L26     562B  Any agent host -->
 <!--   L35     1.7K  Steps -->
-<!--   L59     2.4K  Format (≤ 8 KB — a briefing, not a log) -->
-<!--   L118    946B  Levels: `standing.md` · `plan.md` · `active.md` -->
-<!--   L132    1.1K  Plan mode — `/handoff plan` -->
-<!--   L154    234B  On demand — `reference.md` -->
+<!--   L59     2.7K  Format (per-host cap — a briefing, not a log) -->
+<!--   L116    946B  Levels: `standing.md` · `plan.md` · `active.md` -->
+<!--   L130    1.1K  Plan mode — `/handoff plan` -->
+<!--   L152    234B  On demand — `reference.md` -->
 <!-- ======================= END NAV INDEX ======================= -->
 
 # /handoff — save session state so `/clear` is free
@@ -56,11 +56,9 @@ commands that run in bash and pwsh, no tool another host lacks.
    and the model in use (the resume inherits it). `/handoff -f` also runs `--spawn`: a new Claude
    Code session here (in VS Code it prints the *New Conversation* keystroke instead).
 
-## Format (≤ 8 KB — a briefing, not a log)
+## Format (per-host cap — a briefing, not a log)
 
-The harness turns a SessionStart output over ~15.9 KB into a 2 KB preview, so the boot (standing +
-open plan steps + this file) is held to 14 KB (9 KB on Antigravity). Spend the bytes on
-`## Briefing`; cut narrative first; overflow goes into a file named in `## Key files`.
+Boot budgets are **modular per host** (`load_handoff.py --hosts`): `antigravity` (`9 KB` boot / `8 KB` active), `claude-hook` (`14 KB` / `8 KB`, under the ~15.9 KB `SessionStart` wall), and `claude` / `codex` / `cursor` / `gemini` shell `--boot` (`24 KB` / `14 KB`, matching `onecall`'s ~25 KB cap). Override per machine via `~/.handoff-hosts.json` (or `hosts.json` beside `load_handoff.py`), `HANDOFF_HOST` / `HANDOFF_BOOT_BUDGET`, or `--host <name>` / `--budget <bytes>`. Spend bytes on `## Briefing`; cut narrative first; overflow goes into a file named in `## Key files`.
 
 ```markdown
 # Handoff · <project> · <date>
