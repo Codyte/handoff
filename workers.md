@@ -3,15 +3,15 @@
 <!--   L17     898B  Workers mode — `/handoff workers` -->
 <!--   L32     984B  Prerequisites (check once, at the first boot) -->
 <!--   L44      10K  The master loop -->
-<!--   L156    2.4K  Reuse — a related step goes to the warm worker (user ruling 2026-10-16) -->
-<!--   L189    2.0K  Concurrency — lanes -->
-<!--   L213    5.6K  agy backend: every agent (user rulings 2026-11-26, 2026-11-30) -->
-<!--   L289    2.8K  Two-tier masters — M1 / M2 / agy (user ruling 2026-11-30) -->
-<!--   L327    1.3K  Friction harvest — every worker, every step (user ruling 2026-11-30) -->
-<!--   L348    1.1K  Stop rules -->
-<!--   L363    1.1K  Master turns are the expensive ones -->
-<!--   L378    1.2K  Anti-patterns -->
-<!--   L394    986B  Measuring a run -->
+<!--   L158    2.4K  Reuse — a related step goes to the warm worker (user ruling 2026-10-16) -->
+<!--   L191    2.0K  Concurrency — lanes -->
+<!--   L215    5.9K  agy backend: every agent (user rulings 2026-11-26, 2026-11-30) -->
+<!--   L294    3.1K  Two-tier masters — M1 / M2 / agy (user ruling 2026-11-30) -->
+<!--   L335    1.3K  Friction harvest — every worker, every step (user ruling 2026-11-30) -->
+<!--   L356    1.1K  Stop rules -->
+<!--   L371    1.1K  Master turns are the expensive ones -->
+<!--   L386    1.2K  Anti-patterns -->
+<!--   L402    986B  Measuring a run -->
 <!-- ======================= END NAV INDEX ======================= -->
 
 # Workers mode — `/handoff workers`
@@ -114,7 +114,9 @@ Thinking belongs in rulings.
    Done when: <verbatim from plan.md>
    Gate: <exact command; exit 0 = done>
    Lane: <resource | offline>  (offline = spawned with isolation: "worktree"; see Concurrency)
-   Area: <files/folders it owns; entry points with path:line>
+   Area: <files/folders it owns; entry points with path:line; every edit site pre-located by the
+         master (repo `where.ps1`/navindex), because an agy worker without shell has no grep or glob
+         and a 46 KB read cap>
    Read first: <path:line ranges, never whole files; standing rules; prior track file if resuming>
    Do not touch: <files, resources, other tracks' territory>
    Recipe: <commit/push rules for this repo; build owner if a build is needed>
@@ -231,6 +233,9 @@ agy not DONE twice: re-split the step or park it for a ruling.
   every mechanism it uses (reflection, junctions, quoting) has run once successfully. A gate bug
   burns both retries (2026-11-26: 343k agy tokens on a correct diff). Run the gate in a sparse
   worktree: tests that need excluded files must be tolerated by name.
+- `merge_lane.py --check` runs in the main checkout, whose runtime is stale until a rebuild: pass
+  the repo gate (`pwsh <main>/scripts/agy-gate.ps1 -Check <step check>`, which rebuilds first), never
+  a bare verb or probe (a false FAIL after a clean merge cost 3 lane attempts).
 - Gitignored build inputs (e.g. `lib/`) are absent: the gate links them and unlinks in `finally`.
 - Keep one versioned gate per repo (tia: `scripts/agy-gate.py --check <step check>`), called by its
   main-checkout path so the lane cannot edit it. Write only the step check each time. No gate yet
@@ -298,6 +303,9 @@ the edges and the loop runs on a cheap one.
   `context: fresh`, `use_worktree: false`, Sonnet, effort medium). Runs this file's master loop.
   It is the only writer of plan.md while it runs; M1 does not edit it meanwhile.
 - **Workers: agy only** (§ agy backend). No Claude subagents under M2.
+- **M2 never writes `.handoff/active.md`** (it is M1's resume state; an M2 handoff once overwrote it).
+  M2's state lives in plan.md: ticked steps, `Ruling:` and `PARKED:` lines. If M2 must stop, it
+  replies with `HANDOFF` to M1 instead of running `/handoff`.
 
 Protocol:
 - **Brief** (~40 lines): role; first action `Skill handoff` with `workers`; plan range and order;
