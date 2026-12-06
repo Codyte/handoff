@@ -24,85 +24,87 @@ session; overwritten every handoff, archived first).
 """
 # ====================== BEGIN NAV INDEX ======================
 # NAV INDEX — auto-generated symbol map (refresh via the navindex skill: https://github.com/Codyte/navindex)
-#   L117    101B  _key
-#   L121    337B  _git_root
-#   L131    549B  handoff_file
-#   L143    381B  track_files
-#   L151     99B  STANDING_CAP
-#   L154    629B  standing_file
-#   L165    512B  review_file
-#   L175    218B  review_note
-#   L181    739B  plan_file
-#   L194    964B  tick_text
-#   L214    775B  tick
-#   L231     59B  _PLAN_OPEN
-#   L232     95B  _PLAN_DONE
-#   L235   1005B  plan_state
-#   L254    540B  HOST_PROFILES
-#   L265    1.1K  load_host_profiles
-#   L292    782B  detect_host
-#   L315    826B  resolve_limits
-#   L332     30B  BOOT_BUDGET
-#   L333     33B  ACTIVE_BYTES
-#   L334     37B  STANDING_BYTES
-#   L335     93B  _NAV
-#   L336     47B  _STEP
-#   L339    153B  strip_nav
-#   L344    695B  plan_sections
-#   L366    1.0K  plan_view
-#   L384   1013B  fold_closed_sections
-#   L402    917B  head_drift
-#   L422    169B  REQUIRED
-#   L424    196B  _WRITE
-#   L428    758B  lint_text
-#   L443    1.0K  lint
-#   L463    1.1K  standing_status
-#   L484    315B  _archive_dir
-#   L491    280B  _archive_files
-#   L498    107B  _hook_flag
-#   L502    472B  _same_cmd
-#   L511    1.8K  _wire
-#   L547    2.5K  ensure_hook
-#   L586    374B  _wire_antigravity
-#   L597    797B  _ensure_skill_link
-#   L624    833B  _ensure_codex_rule
-#   L645    2.6K  init_hosts
-#   L701     99B  CTX_WARN_AT
-#   L702    107B  WORKER_WARN_AT
-#   L703    107B  HAIKU_WARN_AT
-#   L704     96B  CTX_WARN_STEP
-#   L705     99B  TURNS_WARN
-#   L706     97B  BOOT_FALLBACK
-#   L707     76B  HANDOFF_OUT
-#   L708    391B  REDERIVE
-#   L712     89B  WORKER_REREAD
-#   L713    281B  WORKER_RAMP
-#   L717    922B  _PRICES
-#   L732    465B  prices
-#   L743    828B  _usage_lines
-#   L765    353B  _tail
-#   L776    181B  _head
-#   L784    315B  context_tokens
-#   L791    597B  boot_context
-#   L804    1.4K  breakeven
-#   L831    1.6K  spawn_session
-#   L857     64B  STATE_DIR
-#   L860    713B  _warn_state
-#   L879    1.1K  check_context
-#   L900    1.9K  check_worker
-#   L935    2.0K  archive_current
-#   L976    270B  _section
-#   L983    843B  resume_skills_note
-#   L998    811B  history
-#   L1018   1.2K  open_items
-#   L1040  1006B  grep
-#   L1061    17K  _selftest
-#   L1320   2.5K  boot_breakdown
-#   L1366   156B  _flag_val
-#   L1374   4.7K  main
-#   L1486   2.6K  boot_text
-#   L1527    68B  inbox_dir
-#   L1531   1.2K  inbox_summary
+#   L119    101B  _key
+#   L123    337B  _git_root
+#   L133    549B  handoff_file
+#   L145    381B  track_files
+#   L153     99B  STANDING_CAP
+#   L156    629B  standing_file
+#   L167    512B  review_file
+#   L177    218B  review_note
+#   L183    739B  plan_file
+#   L196    964B  tick_text
+#   L216    793B  tick
+#   L233    103B  TICK_NUDGE_AT
+#   L236    1.1K  tick_nudge
+#   L255     59B  _PLAN_OPEN
+#   L256     95B  _PLAN_DONE
+#   L259   1005B  plan_state
+#   L278    540B  HOST_PROFILES
+#   L289    1.1K  load_host_profiles
+#   L316    782B  detect_host
+#   L339    826B  resolve_limits
+#   L356     30B  BOOT_BUDGET
+#   L357     33B  ACTIVE_BYTES
+#   L358     37B  STANDING_BYTES
+#   L359     93B  _NAV
+#   L360     47B  _STEP
+#   L363    153B  strip_nav
+#   L368    695B  plan_sections
+#   L390    1.0K  plan_view
+#   L408   1013B  fold_closed_sections
+#   L426    917B  head_drift
+#   L446    169B  REQUIRED
+#   L448    196B  _WRITE
+#   L452    758B  lint_text
+#   L467    1.0K  lint
+#   L487    1.1K  standing_status
+#   L508    315B  _archive_dir
+#   L515    280B  _archive_files
+#   L522    107B  _hook_flag
+#   L526    472B  _same_cmd
+#   L535    1.8K  _wire
+#   L571    2.5K  ensure_hook
+#   L610    374B  _wire_antigravity
+#   L621    797B  _ensure_skill_link
+#   L648    833B  _ensure_codex_rule
+#   L669    2.6K  init_hosts
+#   L725     99B  CTX_WARN_AT
+#   L726    107B  WORKER_WARN_AT
+#   L727    107B  HAIKU_WARN_AT
+#   L728     96B  CTX_WARN_STEP
+#   L729     99B  TURNS_WARN
+#   L730     97B  BOOT_FALLBACK
+#   L731     76B  HANDOFF_OUT
+#   L732    391B  REDERIVE
+#   L736     89B  WORKER_REREAD
+#   L737    281B  WORKER_RAMP
+#   L741    922B  _PRICES
+#   L756    465B  prices
+#   L767    828B  _usage_lines
+#   L789    353B  _tail
+#   L800    181B  _head
+#   L808    315B  context_tokens
+#   L815    597B  boot_context
+#   L828    1.4K  breakeven
+#   L855    1.6K  spawn_session
+#   L881     64B  STATE_DIR
+#   L884    713B  _warn_state
+#   L903    1.1K  check_context
+#   L924    1.9K  check_worker
+#   L959    2.0K  archive_current
+#   L1000   270B  _section
+#   L1007   843B  resume_skills_note
+#   L1022   811B  history
+#   L1042   1.2K  open_items
+#   L1064  1006B  grep
+#   L1085    17K  _selftest
+#   L1345   2.5K  boot_breakdown
+#   L1391   156B  _flag_val
+#   L1399   4.7K  main
+#   L1511   2.6K  boot_text
+#   L1552    68B  inbox_dir
+#   L1556   1.2K  inbox_summary
 # ======================= END NAV INDEX =======================
 
 import sys, os, json, re, pathlib, datetime
@@ -225,7 +227,29 @@ def tick(cwd, step, evidence, drop=False):
     with open(p, "w", encoding="utf-8", newline="") as f:
         f.write(new)
     left = len(_PLAN_OPEN.findall(new))
-    return f"{'dropped' if drop else 'ticked'} {step} in {p} — {left} open step(s) left"
+    return f"{'dropped' if drop else 'ticked'} {step} in {p} — {left} open step(s) left" + tick_nudge(cwd)
+
+
+TICK_NUDGE_AT = 100_000      # window size at which a closed plan step is the cheap place to restart
+
+
+def tick_nudge(cwd):
+    """One line after `--tick`/`--drop` when the window is big: a closed step is the natural boundary, and this
+    is the one moment the model reads the advice (the UserPromptSubmit checkpoint goes to the user, who
+    rarely acts on it; onecall measure.py 2026-12-06: window p50 reaches 230k, cache reads are 61% of cost).
+    Silent below the floor, when no transcript is found, or on any error."""
+    try:
+        slug = re.sub(r"[^A-Za-z0-9]", "-", os.path.abspath(cwd))
+        files = sorted(pathlib.Path(os.path.expanduser("~"), ".claude", "projects", slug).glob("*.jsonl"),
+                       key=lambda f: f.stat().st_mtime)
+        b = breakeven(str(files[-1])) if files else None
+    except Exception:
+        return ""
+    if not b or b["ctx"] < TICK_NUDGE_AT:
+        return ""
+    return (f"\nhandoff boundary: step closed with ~{b['ctx'] // 1000}k in the window (a fresh session boots at "
+            f"~{b['boot'] // 1000}k). If no step is 1-2 turns from closing, write /handoff now and tell the user to /clear: "
+            f"every later turn re-reads the extra ~{(b['ctx'] - b['boot']) // 1000}k.")
 
 
 _PLAN_OPEN = re.compile(r"^\s*[-*]\s*\[ \]\s*(.+)$", re.M)
@@ -1068,6 +1092,7 @@ def _selftest():
     assert _section(sample, "Missing") == ""              # absent section → empty
     assert _section("", "Goal") == ""                     # empty input → empty
     plan = "# P\n\n- [x] 1. a — done when: x\n      evidence: e1\n- [ ] 3b. b\n      — done when: y\n- [ ] 4. c\n"
+    assert tick_nudge("C:/no/such/project") == ""   # no transcript: silent, never raises
     ticked = tick_text(plan, "3b", "c9 ok")
     assert "- [x] 3b. b\n      — done when: y\n      evidence: c9 ok\n- [ ] 4. c" in ticked, ticked
     assert tick_text(plan, "1", "again") is None           # already closed → refused
