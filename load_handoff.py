@@ -54,57 +54,57 @@ session; overwritten every handoff, archived first).
 #   L390    1.0K  plan_view
 #   L408   1013B  fold_closed_sections
 #   L426    917B  head_drift
-#   L446    169B  REQUIRED
+#   L446    189B  REQUIRED
 #   L448    196B  _WRITE
-#   L452    758B  lint_text
-#   L467    1.0K  lint
-#   L487    1.1K  standing_status
-#   L508    315B  _archive_dir
-#   L515    280B  _archive_files
-#   L522    107B  _hook_flag
-#   L526    472B  _same_cmd
-#   L535    1.8K  _wire
-#   L571    2.5K  ensure_hook
-#   L610    374B  _wire_antigravity
-#   L621    797B  _ensure_skill_link
-#   L648    833B  _ensure_codex_rule
-#   L669    2.6K  init_hosts
-#   L725     99B  CTX_WARN_AT
-#   L726    107B  WORKER_WARN_AT
-#   L727    107B  HAIKU_WARN_AT
-#   L728     96B  CTX_WARN_STEP
-#   L729     99B  TURNS_WARN
-#   L730     97B  BOOT_FALLBACK
-#   L731     76B  HANDOFF_OUT
-#   L732    391B  REDERIVE
-#   L736     89B  WORKER_REREAD
-#   L737    281B  WORKER_RAMP
-#   L741    922B  _PRICES
-#   L756    465B  prices
-#   L767    828B  _usage_lines
-#   L789    353B  _tail
-#   L800    181B  _head
-#   L808    315B  context_tokens
-#   L815    597B  boot_context
-#   L828    1.4K  breakeven
-#   L855    1.6K  spawn_session
-#   L881     64B  STATE_DIR
-#   L884    713B  _warn_state
-#   L903    1.1K  check_context
-#   L924    1.9K  check_worker
-#   L959    2.0K  archive_current
-#   L1000   270B  _section
-#   L1007   843B  resume_skills_note
-#   L1022   811B  history
-#   L1042   1.2K  open_items
-#   L1064  1006B  grep
-#   L1085    17K  _selftest
-#   L1345   2.5K  boot_breakdown
-#   L1391   156B  _flag_val
-#   L1399   4.7K  main
-#   L1511   2.6K  boot_text
-#   L1552    68B  inbox_dir
-#   L1556   1.2K  inbox_summary
+#   L452    1.1K  lint_text
+#   L472    1.0K  lint
+#   L492    1.1K  standing_status
+#   L513    315B  _archive_dir
+#   L520    280B  _archive_files
+#   L527    107B  _hook_flag
+#   L531    472B  _same_cmd
+#   L540    1.8K  _wire
+#   L576    2.5K  ensure_hook
+#   L615    374B  _wire_antigravity
+#   L626    797B  _ensure_skill_link
+#   L653    833B  _ensure_codex_rule
+#   L674    2.6K  init_hosts
+#   L730     99B  CTX_WARN_AT
+#   L731    107B  WORKER_WARN_AT
+#   L732    107B  HAIKU_WARN_AT
+#   L733     96B  CTX_WARN_STEP
+#   L734     99B  TURNS_WARN
+#   L735     97B  BOOT_FALLBACK
+#   L736     76B  HANDOFF_OUT
+#   L737    391B  REDERIVE
+#   L741     89B  WORKER_REREAD
+#   L742    281B  WORKER_RAMP
+#   L746    922B  _PRICES
+#   L761    465B  prices
+#   L772    828B  _usage_lines
+#   L794    353B  _tail
+#   L805    181B  _head
+#   L813    315B  context_tokens
+#   L820    597B  boot_context
+#   L833    1.4K  breakeven
+#   L860    1.6K  spawn_session
+#   L886     64B  STATE_DIR
+#   L889    713B  _warn_state
+#   L908    1.1K  check_context
+#   L929    1.9K  check_worker
+#   L964    2.0K  archive_current
+#   L1005   270B  _section
+#   L1012   843B  resume_skills_note
+#   L1027   811B  history
+#   L1047   1.2K  open_items
+#   L1069  1006B  grep
+#   L1090    17K  _selftest
+#   L1354   2.5K  boot_breakdown
+#   L1400   156B  _flag_val
+#   L1408   4.7K  main
+#   L1520   2.6K  boot_text
+#   L1561    68B  inbox_dir
+#   L1565   1.2K  inbox_summary
 # ======================= END NAV INDEX =======================
 
 import sys, os, json, re, pathlib, datetime
@@ -443,7 +443,7 @@ def head_drift(cwd, txt):
         return ""
 
 
-REQUIRED = ("Goal", "State", "Briefing", "Next steps", "First call", "Effort")
+REQUIRED = ("Goal", "State", "Session feedback", "Briefing", "Next steps", "First call", "Effort")
 # A resume sweep runs before the agent has read the constraints: nothing in it may write.
 _WRITE = re.compile(r"--apply\b|\bgit\s+(push|commit|reset|rebase|merge|checkout)\b|\brebuild\.ps1"
                     r"|\brelease\.ps1|\brm\s+-|\bRemove-Item\b|\bSet-Content\b|>\s*[\w./\\]")
@@ -454,6 +454,11 @@ def lint_text(txt, in_repo):
     out = []
     if in_repo and not re.search(r"HEAD:\s*`?[0-9a-f]{7,40}", txt):
         out.append("no `HEAD: <sha>` in State — the boot drift check needs it")
+    fb = _section(txt, "Session feedback")
+    fb_real = [ln for ln in fb.splitlines()
+               if ln.strip() and not re.match(r"^[-*]?\s*(<|\(required:)", ln.strip(), re.I)]
+    if re.search(r"^##\s+Session feedback", txt, re.M) and not fb_real:
+        out.append("Session feedback is empty or still the template — record user corrections/preferences (or `- None this session.`)")
     brief = _section(txt, "Briefing")
     real = [ln for ln in brief.splitlines() if ln.strip() and "<" not in ln.split(":", 1)[-1][:3]]
     if re.search(r"^##\s+Briefing", txt, re.M) and len(real) < 2:
@@ -1114,11 +1119,15 @@ def _selftest():
     assert "Step 18" not in plan_view(dropped, 10_000)
     assert tick_text(cad, "1", "e").startswith("# P\n- [ ] **Step 18")      # 1 ≠ 18
     # lint content checks
-    good = "## State\n- HEAD: `abc1234`\n## Briefing\n- Facts: x.py:3\n- Works: `go`\n## First call\n`git log`\n"
+    good = ("## State\n- HEAD: `abc1234`\n## Session feedback\n- Keep output terse — applied\n"
+            "## Briefing\n- Facts: x.py:3\n- Works: `go`\n## First call\n`git log`\n")
     assert lint_text(good, True) == [], lint_text(good, True)
-    bad = "## State\n- x\n## Briefing\n- Facts: <what>\n## First call\n`tia run --apply`\n"
+    good_none = good.replace("- Keep output terse — applied", "- None this session.")
+    assert lint_text(good_none, True) == [], lint_text(good_none, True)
+    bad = ("## State\n- x\n## Session feedback\n- <user correction>\n"
+           "## Briefing\n- Facts: <what>\n## First call\n`tia run --apply`\n")
     msgs = " ".join(lint_text(bad, True))
-    assert "HEAD" in msgs and "template" in msgs and "--apply" in msgs, msgs
+    assert "HEAD" in msgs and "Session feedback" in msgs and "Briefing" in msgs and "--apply" in msgs, msgs
     note = resume_skills_note("## Skills\n- navindex\n- C:/skills/custom.md\n- -caveman\n")
     assert "navindex" in note and "C:/skills/custom.md" in note, note
     assert "latest user request is unrelated" in note, note

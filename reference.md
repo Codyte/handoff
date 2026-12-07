@@ -126,7 +126,7 @@ of them, verify against live state (git/.env/etc.) — a handoff reflects the mo
 - **What the next session will see** → `load_handoff.py --boot` — the exact boot injection
   (standing + open plan steps + active, NAV headers stripped, Drift line), sized to the host.
 - **Is this handoff fit to resume on** → `load_handoff.py --lint` — size against the caps, missing
-  sections, no `HEAD:`, template-only Briefing, a write in First call.
+  sections, no `HEAD:`, template-only Briefing or Session feedback, a write in First call.
 
 (prefix each with `python "$HOME/.agents/skills/handoff/`)
 

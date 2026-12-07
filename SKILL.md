@@ -1,17 +1,17 @@
 ---
 name: handoff
-description: Save a compact handoff of the current session (goal, state, decisions, next steps, key files) so you can /clear and resume cheaply, AND navigate past handoffs. The SessionStart hook (or `load_handoff.py --boot` on hosts without hooks) auto-loads the active one on the next session. Use when switching tasks, before /clear, when context grows large (over ~150k tokens), when the user says "handoff"/"save state"/"/handoff", OR when the user asks what's still pending/open from before, to see handoff history, or to find something from a past session. Also writes a split handoff (router + one track file per agent) when the work is to continue on two agents running in parallel. With the `plan` argument (`/handoff plan`) it additionally opens an optional multi-session plan file whose steps each carry a verifiable "done when", so resuming means checking conditions instead of re-deriving what is already finished.
+description: Save a compact handoff of the current session (goal, state, decisions, session feedback, next steps, key files) so you can /clear and resume cheaply, AND navigate past handoffs. The SessionStart hook (or `load_handoff.py --boot` on hosts without hooks) auto-loads the active one on the next session. Use when switching tasks, before /clear, when context grows large (over ~150k tokens), when the user says "handoff"/"save state"/"/handoff", OR when the user asks what's still pending/open from before, to see handoff history, or to find something from a past session. Also writes a split handoff (router + one track file per agent) when the work is to continue on two agents running in parallel. With the `plan` argument (`/handoff plan`) it additionally opens an optional multi-session plan file whose steps each carry a verifiable "done when", so resuming means checking conditions instead of re-deriving what is already finished.
 ---
 
 <!-- ====================== BEGIN NAV INDEX ====================== -->
 <!-- NAV INDEX — auto-generated symbol map (refresh via the navindex skill: https://github.com/Codyte/navindex) -->
 <!--   L17     820B  /handoff — save session state so `/clear` is free -->
 <!--   L31     704B  Any agent host -->
-<!--   L42     2.2K  Steps -->
-<!--   L71     2.7K  Format (per-host cap — a briefing, not a log) -->
-<!--   L128    1.4K  Levels: `standing.md` · `plan.md` · `inbox/` · `active.md` -->
-<!--   L144    1.1K  Plan mode — `/handoff plan` -->
-<!--   L166    234B  On demand — `reference.md` -->
+<!--   L42     2.8K  Steps -->
+<!--   L78     3.0K  Format (per-host cap — a briefing, not a log) -->
+<!--   L139    1.4K  Levels: `standing.md` · `plan.md` · `inbox/` · `active.md` -->
+<!--   L155    1.1K  Plan mode — `/handoff plan` -->
+<!--   L177    234B  On demand — `reference.md` -->
 <!-- ======================= END NAV INDEX ======================= -->
 
 # /handoff — save session state so `/clear` is free
@@ -49,12 +49,19 @@ commands that run in bash and pwsh, no tool another host lacks.
 2. `python $H/load_handoff.py --archive` → moves the outgoing handoff to `archive/`, folds fully
    closed plan sections there, and prints a prune nudge if `standing.md` is over its cap (act on
    it). **If it prints `.handoff/review.md`, run that checklist now**, before step 3.
-3. **Interview your successor.** Picture the next agent right after boot and its first `onecall`
-   sweep, about to start step 1. List every question it would ask before acting: where is X,
-   which call works, what was tried, what is unverified, what must not be touched. Each answer you
-   hold goes into `## Briefing`, checked, with `path:line`. Only what changes by itself (git, a
-   running process, a live app) becomes a piece of `## First call`. Goal: the successor's first
-   edit needs no rediscovery.
+3. **Harvest session feedback & interview your successor.**
+   - **Mandatory — Session feedback:** scan every user message from this session for corrections,
+     preferences, rejections, scope/priority/style adjustments, or explicit rules. Record each one
+     in `## Session feedback` with how it was applied. Promote durable rules right now (project-wide
+     → `standing.md` or `AGENTS.md`; cross-project user preference → host memory) and tag the bullet
+     `(promoted -> standing.md|memory)`. Never skip this section: write `- None this session.` only
+     if the user gave zero feedback.
+   - **Interview your successor:** picture the next agent right after boot and its first `onecall`
+     sweep, about to start step 1. List every question it would ask before acting: where is X,
+     which call works, what was tried, what is unverified, what must not be touched. Each answer you
+     hold goes into `## Briefing`, checked, with `path:line`. Only what changes by itself (git, a
+     running process, a live app) becomes a piece of `## First call`. Goal: the successor's first
+     edit needs no rediscovery.
 4. **Write** the active file in the format below. English for agent-facing files; literal names,
    paths and quoted output stay as they are. Update `plan.md` in the same breath (`--tick` /
    `--drop`). Also sync **`.handoff/inbox/`**: delete any local inbox `.md` completed in this
@@ -63,7 +70,7 @@ commands that run in bash and pwsh, no tool another host lacks.
    so their next boot surfaces it automatically. Two agents in parallel → **Split mode** in
    `reference.md`.
 5. **`python $H/load_handoff.py --lint`** and fix what it reports: size, missing sections, no
-   `HEAD:`, template-only Briefing, a write in First call.
+   `HEAD:`, template-only Briefing or Session feedback, a write in First call.
 6. Tell the user it is saved and they can `/clear`, with the **effort recommendation** for step 1
    and the model in use (the resume inherits it). `/handoff -f` also runs `--spawn`: a new Claude
    Code session here (in VS Code it prints the *New Conversation* keystroke instead).
@@ -87,6 +94,10 @@ Boot budgets are **modular per host** (`load_handoff.py --hosts`): `antigravity`
 ## Decisions (and why)
 - <decision> — <reason>
 - <tried and rejected> — <why it failed; a rejected path is worth as much as a chosen one>
+
+## Session feedback
+- <user correction, preference, rejection, or steering from this session> — <applied / promoted -> standing.md|memory>
+- (required: list every user feedback from the session; write `- None this session.` only if truly none)
 
 ## Next steps (ordered)
 1. <next concrete action>

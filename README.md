@@ -55,7 +55,7 @@ The skill drives these, but the script stands alone:
 | `load_handoff.py --plan-path` | Print the plan file path (plan mode; the file need not exist yet) |
 | `load_handoff.py --archive` | Move the current active handoff into `archive/` before overwriting; fold fully closed plan sections there |
 | `load_handoff.py --boot` | Print the exact boot injection — what hosts without a SessionStart hook (Codex, Cursor, Gemini, Antigravity) run at session start |
-| `load_handoff.py --lint` | Check the active handoff: size vs the boot budget, missing sections, `HEAD:`, Briefing, read-only First call |
+| `load_handoff.py --lint` | Check the active handoff: size vs the boot budget, missing sections, `HEAD:`, Session feedback, Briefing, read-only First call |
 | `load_handoff.py --tick <id> <evidence>` / `--drop <id> <reason>` | Close a plan step as done (`[x]`) or dropped (`[-]`) |
 | `load_handoff.py --open` | Show Next steps + Open/blockers of the active handoff (the live TODO) |
 | `load_handoff.py --history` | Chronological digest of every archived handoff |
