@@ -24,87 +24,88 @@ session; overwritten every handoff, archived first).
 """
 # ====================== BEGIN NAV INDEX ======================
 # NAV INDEX — auto-generated symbol map (refresh via the navindex skill: https://github.com/Codyte/navindex)
-#   L119    101B  _key
-#   L123    337B  _git_root
-#   L133    549B  handoff_file
-#   L145    381B  track_files
-#   L153     99B  STANDING_CAP
-#   L156    629B  standing_file
-#   L167    512B  review_file
-#   L177    218B  review_note
-#   L183    739B  plan_file
-#   L196    964B  tick_text
-#   L216    793B  tick
-#   L233    103B  TICK_NUDGE_AT
-#   L236    1.1K  tick_nudge
-#   L255     59B  _PLAN_OPEN
-#   L256     95B  _PLAN_DONE
-#   L259    1.0K  plan_state
-#   L278    540B  HOST_PROFILES
-#   L289    1.1K  load_host_profiles
-#   L316    782B  detect_host
-#   L339    826B  resolve_limits
-#   L356     30B  BOOT_BUDGET
-#   L357     33B  ACTIVE_BYTES
-#   L358     37B  STANDING_BYTES
-#   L359     93B  _NAV
-#   L360     47B  _STEP
-#   L363    153B  strip_nav
-#   L368    695B  plan_sections
-#   L390    1.0K  plan_view
-#   L408   1013B  fold_closed_sections
-#   L426    917B  head_drift
-#   L446    189B  REQUIRED
-#   L448    196B  _WRITE
-#   L452    1.1K  lint_text
-#   L472    1.0K  lint
-#   L492    1.1K  standing_status
-#   L513    315B  _archive_dir
-#   L520    280B  _archive_files
-#   L527    107B  _hook_flag
-#   L531    472B  _same_cmd
-#   L540    1.8K  _wire
-#   L576    2.5K  ensure_hook
-#   L615    374B  _wire_antigravity
-#   L626    797B  _ensure_skill_link
-#   L653    833B  _ensure_codex_rule
-#   L674    2.6K  init_hosts
-#   L730     99B  CTX_WARN_AT
-#   L731    107B  WORKER_WARN_AT
-#   L732    107B  HAIKU_WARN_AT
-#   L733     96B  CTX_WARN_STEP
-#   L734     99B  TURNS_WARN
-#   L735     97B  BOOT_FALLBACK
-#   L736     76B  HANDOFF_OUT
-#   L737    391B  REDERIVE
-#   L741     89B  WORKER_REREAD
-#   L742    281B  WORKER_RAMP
-#   L746    922B  _PRICES
-#   L761    465B  prices
-#   L772    828B  _usage_lines
-#   L794    353B  _tail
-#   L805    181B  _head
-#   L813    315B  context_tokens
-#   L820    597B  boot_context
-#   L833    1.4K  breakeven
-#   L860    1.6K  spawn_session
-#   L886     64B  STATE_DIR
-#   L889    713B  _warn_state
-#   L908    1.1K  check_context
-#   L929    1.9K  check_worker
-#   L964    2.0K  archive_current
-#   L1005   270B  _section
-#   L1012   801B  resume_skills_note
-#   L1026   811B  history
-#   L1046   1.2K  open_items
-#   L1068  1006B  grep
-#   L1089    17K  _selftest
-#   L1353   2.5K  boot_breakdown
-#   L1399   156B  _flag_val
-#   L1407   4.7K  main
-#   L1519   2.8K  boot_text
-#   L1565    68B  inbox_dir
-#   L1569   1.2K  inbox_summary
+#   L120    101B  _key
+#   L124    337B  _git_root
+#   L134    549B  handoff_file
+#   L146    381B  track_files
+#   L154     99B  STANDING_CAP
+#   L157    629B  standing_file
+#   L168    512B  review_file
+#   L178    218B  review_note
+#   L184    739B  plan_file
+#   L197    964B  tick_text
+#   L217    793B  tick
+#   L234    103B  TICK_NUDGE_AT
+#   L237    1.1K  tick_nudge
+#   L256     59B  _PLAN_OPEN
+#   L257     95B  _PLAN_DONE
+#   L260    1.0K  plan_state
+#   L279    540B  HOST_PROFILES
+#   L290    1.1K  load_host_profiles
+#   L317    782B  detect_host
+#   L340    826B  resolve_limits
+#   L357     30B  BOOT_BUDGET
+#   L358     33B  ACTIVE_BYTES
+#   L359     37B  STANDING_BYTES
+#   L360     93B  _NAV
+#   L361     47B  _STEP
+#   L364    153B  strip_nav
+#   L369    695B  plan_sections
+#   L391    1.0K  plan_view
+#   L409   1013B  fold_closed_sections
+#   L427    917B  head_drift
+#   L447    189B  REQUIRED
+#   L449    196B  _WRITE
+#   L453    1.1K  lint_text
+#   L473    1.0K  lint
+#   L493    1.1K  standing_status
+#   L514    315B  _archive_dir
+#   L521    280B  _archive_files
+#   L528    107B  _hook_flag
+#   L532    472B  _same_cmd
+#   L541    1.8K  _wire
+#   L577    2.5K  ensure_hook
+#   L616    374B  _wire_antigravity
+#   L627    797B  _ensure_skill_link
+#   L654    833B  _ensure_codex_rule
+#   L675    2.6K  init_hosts
+#   L731     99B  CTX_WARN_AT
+#   L732    107B  WORKER_WARN_AT
+#   L733    107B  HAIKU_WARN_AT
+#   L734     96B  CTX_WARN_STEP
+#   L735     99B  TURNS_WARN
+#   L736     97B  BOOT_FALLBACK
+#   L737     76B  HANDOFF_OUT
+#   L738    391B  REDERIVE
+#   L742     89B  WORKER_REREAD
+#   L743    281B  WORKER_RAMP
+#   L747    922B  _PRICES
+#   L762    465B  prices
+#   L773    828B  _usage_lines
+#   L795    353B  _tail
+#   L806    181B  _head
+#   L814    315B  context_tokens
+#   L821    597B  boot_context
+#   L834    1.4K  breakeven
+#   L861    1.6K  spawn_session
+#   L887     64B  STATE_DIR
+#   L890    713B  _warn_state
+#   L909    1.1K  check_context
+#   L930    1.9K  check_worker
+#   L965    2.0K  archive_current
+#   L1006   270B  _section
+#   L1013   801B  resume_skills_note
+#   L1027   811B  history
+#   L1047   1.2K  open_items
+#   L1069  1006B  grep
+#   L1090    18K  _selftest
+#   L1368   2.5K  boot_breakdown
+#   L1414   156B  _flag_val
+#   L1422   4.7K  main
+#   L1534   2.9K  boot_text
+#   L1580  1016B  watch_summary
+#   L1602    68B  inbox_dir
+#   L1606   1.2K  inbox_summary
 # ======================= END NAV INDEX =======================
 
 import sys, os, json, re, pathlib, datetime
@@ -1234,6 +1235,20 @@ def _selftest():
         assert "harvest friction" in review_note(td) and "review.md" in review_note(td)
         archive_current(td)
         assert review_file(td).exists()
+    # watch.txt: absent/no match → silent; a match → one line with count and newest path
+    with tempfile.TemporaryDirectory() as td:
+        (pathlib.Path(td) / ".git").mkdir()
+        (pathlib.Path(td) / ".handoff").mkdir()
+        assert watch_summary(td) == ""
+        (pathlib.Path(td) / ".handoff" / "watch.txt").write_text(
+            "# c\nq/2*/*.md | triage them\nnone/*.md | x\n", encoding="utf-8")
+        assert watch_summary(td) == ""
+        for n in ("2026-01-01/a.md", "2026-01-02/b.md", "done/2026-01-01/c.md"):
+            (pathlib.Path(td) / "q" / n).parent.mkdir(parents=True, exist_ok=True)
+            (pathlib.Path(td) / "q" / n).write_text("x", encoding="utf-8")
+        w = watch_summary(td)
+        assert "2 × q/2*/*.md" in w and "q/2026-01-02/b.md" in w and "triage them" in w
+        assert w.count("\n") == 1, w
     # level 0.5: the plan is optional, survives --archive while open, folds in once finished, and
     # is what --open resumes at
     with tempfile.TemporaryDirectory() as td:
@@ -1558,8 +1573,30 @@ def boot_text(cwd, budget=None):
         left = cap - len((head + pre + tail).encode("utf-8")) - 4
         mid = pre + plan_view(pl[0], max(left, 0)) + "\n"
     # Level 0.75 — cross-CLI / mirrored pendencies in .handoff/inbox/*.md (1 compact line per file; 0 bytes when empty).
-    inbox_block = inbox_summary(cwd)
+    inbox_block = inbox_summary(cwd) + watch_summary(cwd)
     return "\n".join(p for p in (head, mid, inbox_block, tail) if p)
+
+
+def watch_summary(cwd):
+    """Level 0.75b — `.handoff/watch.txt`, one `<glob> | <note>` per line (globs relative to the
+    repo root, `#` comments). Counted live at boot, so local gitignored queues (feedback reports,
+    an unsent draft) surface without a copy that goes stale. One line per non-empty glob; 0 bytes
+    when nothing matches. Declarative on purpose: a boot hook never runs repo code."""
+    f = handoff_file(cwd).parent / "watch.txt"
+    if not f.exists():
+        return ""
+    root = f.parent.parent
+    out = []
+    for raw in f.read_text(encoding="utf-8").splitlines():
+        pat, _, note = raw.partition("|")
+        pat = pat.strip()
+        if not pat or pat.startswith("#"):
+            continue
+        hits = sorted(p for p in root.glob(pat) if p.is_file())
+        if hits:
+            out.append(f"<!-- watch · {len(hits)} × {pat} (newest {hits[-1].relative_to(root).as_posix()})"
+                       f" · {note.strip()} -->")
+    return "\n".join(out) + "\n" if out else ""
 
 
 def inbox_dir(cwd):

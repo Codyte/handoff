@@ -9,9 +9,9 @@ description: Save a compact handoff of the current session (goal, state, decisio
 <!--   L31     704B  Any agent host -->
 <!--   L42     2.8K  Steps -->
 <!--   L78     3.0K  Format (per-host cap — a briefing, not a log) -->
-<!--   L139    1.4K  Levels: `standing.md` · `plan.md` · `inbox/` · `active.md` -->
-<!--   L155    1.1K  Plan mode — `/handoff plan` -->
-<!--   L177    234B  On demand — `reference.md` -->
+<!--   L139    1.8K  Levels: `standing.md` · `plan.md` · `inbox/` · `active.md` -->
+<!--   L156    1.1K  Plan mode — `/handoff plan` -->
+<!--   L178    234B  On demand — `reference.md` -->
 <!-- ======================= END NAV INDEX ======================= -->
 
 # /handoff — save session state so `/clear` is free
@@ -139,6 +139,7 @@ cost). The boot cue is conditional: an unrelated new request is not forced onto 
 ## Levels: `standing.md` · `plan.md` · `inbox/` · `active.md`
 
 - **`.handoff/inbox/*.md` (level 0.75, optional):** cross-CLI mirrored pendencies (one short `.md` file per item, zero merge conflicts). `load_handoff.py --boot` injects a 1-line summary per file when non-empty (0 bytes when empty). **Ownership rule:** any agent may *drop* a new `<YYYY-MM-DD>-<slug>.md` into a sibling repo's `.handoff/inbox/` (never editing/deleting existing files there); **only the agent working inside that repo itself** may apply and delete files from its own `.handoff/inbox/`.
+- **`.handoff/watch.txt` (level 0.75b, optional):** one `<glob> | <note>` per line, globs relative to the repo root. `--boot` counts matches live and prints one line per non-empty glob (0 bytes when none), so local gitignored queues (incoming reports, an unsent draft) surface at boot without a copy that goes stale. Declarative: the boot never runs repo code.
 
 | | `standing.md` (level 0) | `plan.md` (level 0.5, optional) | `active.md` (level 1) |
 |---|---|---|---|
