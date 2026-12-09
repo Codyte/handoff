@@ -39,7 +39,7 @@ session; overwritten every handoff, archived first).
 #   L236    1.1K  tick_nudge
 #   L255     59B  _PLAN_OPEN
 #   L256     95B  _PLAN_DONE
-#   L259   1005B  plan_state
+#   L259    1.0K  plan_state
 #   L278    540B  HOST_PROFILES
 #   L289    1.1K  load_host_profiles
 #   L316    782B  detect_host
@@ -94,17 +94,17 @@ session; overwritten every handoff, archived first).
 #   L929    1.9K  check_worker
 #   L964    2.0K  archive_current
 #   L1005   270B  _section
-#   L1012   843B  resume_skills_note
-#   L1027   811B  history
-#   L1047   1.2K  open_items
-#   L1069  1006B  grep
-#   L1090    17K  _selftest
-#   L1354   2.5K  boot_breakdown
-#   L1400   156B  _flag_val
-#   L1408   4.7K  main
-#   L1520   2.6K  boot_text
-#   L1561    68B  inbox_dir
-#   L1565   1.2K  inbox_summary
+#   L1012   801B  resume_skills_note
+#   L1026   811B  history
+#   L1046   1.2K  open_items
+#   L1068  1006B  grep
+#   L1089    17K  _selftest
+#   L1353   2.5K  boot_breakdown
+#   L1399   156B  _flag_val
+#   L1407   4.7K  main
+#   L1519   2.8K  boot_text
+#   L1565    68B  inbox_dir
+#   L1569   1.2K  inbox_summary
 # ======================= END NAV INDEX =======================
 
 import sys, os, json, re, pathlib, datetime
@@ -272,12 +272,12 @@ def plan_state(cwd):
 
 # Per-host boot budgets (UTF-8 bytes). Hosts differ sharply in how much stdout one call delivers
 # before truncation: Antigravity run_command truncates at ~10.1 KB, Claude Code SessionStart hook
-# collapses past ~15.9 KB, while Claude/Codex/Cursor/Gemini shell `--boot` accepts ~25 KB+ (onecall).
+# persisted a 12.9 KB output to a file (2026-12-09; only a ~2 KB preview reached the model), while Claude/Codex/Cursor/Gemini shell `--boot` accepts ~25 KB+ (onecall).
 # Override any host in `<skill_dir>/hosts.json` (or `~/.handoff-hosts.json`), via `HANDOFF_HOST` /
 # `HANDOFF_BOOT_BUDGET` / `HANDOFF_ACTIVE_BYTES`, or via `--host <name>` / `--budget <bytes>`.
 HOST_PROFILES = {
     "antigravity": {"boot":  9_000, "active":  8_000, "standing": 4_500},
-    "claude-hook": {"boot": 14_000, "active":  8_000, "standing": 4_500},
+    "claude-hook": {"boot":  9_500, "active":  8_000, "standing": 4_500},
     "claude":      {"boot": 24_000, "active": 14_000, "standing": 6_000},
     "codex":       {"boot": 24_000, "active": 14_000, "standing": 6_000},
     "cursor":      {"boot": 24_000, "active": 14_000, "standing": 6_000},
@@ -1017,11 +1017,10 @@ def resume_skills_note(txt):
     skills = [s for s in skills if s and not s.startswith(("<", "-"))]
     if not skills:
         return ""
-    return ("**When continuing the saved handoff:** use these task-specific instructions: "
-            + ", ".join(f"`{s}`" for s in skills)
-            + ". Load and follow any instruction that is not already available before acting on "
-              "the saved work. If the latest user request is unrelated, follow that request "
-              "without forcing these handoff-specific instructions.")
+    return ("**When continuing the saved handoff:** before acting on the saved work, invoke the "
+            "Skill tool for " + ", ".join(f"`{s}`" for s in skills)
+            + " (skip one already loaded; a path is a file to Read). If the latest user request is "
+              "unrelated, follow that request without forcing these handoff-specific skills.")
 
 
 def history(cwd):
@@ -1339,7 +1338,7 @@ def _selftest():
     # modular per-host budget resolution
     assert resolve_limits({"ANTIGRAVITY_AGENT": "1"}) == ("antigravity", {"boot": 9_000, "active": 8_000, "standing": 4_500})
     assert resolve_limits({"CLAUDECODE": "1"}) == ("claude", {"boot": 24_000, "active": 14_000, "standing": 6_000})
-    assert resolve_limits({"CLAUDECODE": "1"}, hook_mode=True) == ("claude-hook", {"boot": 14_000, "active": 8_000, "standing": 4_500})
+    assert resolve_limits({"CLAUDECODE": "1"}, hook_mode=True) == ("claude-hook", {"boot": 9_500, "active": 8_000, "standing": 4_500})
     assert resolve_limits({"CODEX_SANDBOX": "1"})[1]["boot"] == 24_000
     assert resolve_limits({"ANTIGRAVITY_AGENT": "1", "HANDOFF_HOST": "claude"})[1]["boot"] == 24_000
     assert resolve_limits({"ANTIGRAVITY_AGENT": "1"}, budget=12_000)[1]["boot"] == 12_000
@@ -1534,9 +1533,14 @@ def boot_text(cwd, budget=None):
         age = (datetime.datetime.now() - datetime.datetime.fromtimestamp(f.stat().st_mtime)).days
         # age > 0 guard: a future mtime (clock skew, sync) must not print "-1 days ago"
         when = f"{age} days ago — verify against live state" if age > 0 else "by /handoff"
-        notes = [head_drift(cwd, txt), resume_skills_note(txt)]
+        notes = [head_drift(cwd, txt)]
         tail = (f"# Resuming from saved handoff (written {when}). Continue from here:\n\n"
                 + "".join(n + "\n\n" for n in notes if n) + txt)
+        # First line of the boot: an overflowing hook keeps only a ~2 KB preview, so the skills
+        # directive must lead or it is lost (2026-12-09: tia/onecall had to be typed by hand).
+        sk = resume_skills_note(txt)
+        if sk:
+            head = sk + "\n\n" + head
     # Over budget with standing + active alone (Antigravity's 9 KB): an overflow injects nothing,
     # so cut standing's tail and say where the rest is. Active is never cut. ponytail: tail cut,
     # an ordered standing.md (most binding first) would make this lossless.
