@@ -17,23 +17,24 @@ The gate runs agy-written code on this machine: read the diff before running any
 """
 # ====================== BEGIN NAV INDEX ======================
 # NAV INDEX — auto-generated symbol map (refresh via the navindex skill: https://github.com/Codyte/navindex)
-#   L48     107B  ALWAYS_EXCLUDED
-#   L49     1.0K  RULES
-#   L63      25B  MIN_QUOTA
-#   L64      84B  FALLBACK_MODEL
-#   L67     175B  find_agy
-#   L72     374B  run
-#   L81     181B  git
-#   L88     611B  call_agy
-#   L104    502B  quota_low
-#   L116    342B  excludes
-#   L124    168B  changed_paths
-#   L129    2.9K  work
-#   L180    338B  unlink_junctions
-#   L189    574B  with_fallback
-#   L201    487B  lane_model
-#   L211    3.7K  selftest
-#   L293    3.9K  main
+#   L49     107B  ALWAYS_EXCLUDED
+#   L50     1.0K  RULES
+#   L64      25B  MIN_QUOTA
+#   L65      92B  DEFAULT_MODEL
+#   L66      84B  FALLBACK_MODEL
+#   L69     175B  find_agy
+#   L74     374B  run
+#   L83     181B  git
+#   L90     611B  call_agy
+#   L106    502B  quota_low
+#   L118    342B  excludes
+#   L126    168B  changed_paths
+#   L131    2.9K  work
+#   L182    338B  unlink_junctions
+#   L191    574B  with_fallback
+#   L203    487B  lane_model
+#   L213    3.7K  selftest
+#   L295    3.9K  main
 # ======================= END NAV INDEX =======================
 
 import argparse
@@ -61,6 +62,7 @@ Rules (you are a worker; a master reads only your final answer):
   misleading docs, hard-to-find code, a tool or rule in the way): `what — cost — smallest change
   that prevents it`. Write `friction: none` only if nothing did. This is the master's survey."""
 MIN_QUOTA = 5  # percent
+DEFAULT_MODEL = "gemini-helium-medium"  # default worker model (replaces Gemini 4 Hydrogen)
 FALLBACK_MODEL = "gemini-4-neon-high"  # separate quota from the Claude/GPT group
 
 
@@ -302,7 +304,7 @@ def main():
     ap.add_argument("--message", help="commit subject")
     ap.add_argument("--retries", type=int, default=2)
     ap.add_argument("--timeout", type=int, default=900, help="seconds per agy call")
-    ap.add_argument("--model", help="see `agy models`")
+    ap.add_argument("--model", help="see `agy models` (new-lane default: %s)" % DEFAULT_MODEL)
     ap.add_argument("--switch-model", action="store_true", help="allow a new --model on warm reuse")
     a = ap.parse_args()
 
@@ -312,6 +314,8 @@ def main():
     state_file = tree.with_name(tree.name + ".state.json")
     state = json.loads(state_file.read_text()) if tree.exists() and state_file.exists() else {}
     a.model, switched = lane_model(state, a.model, a.switch_model)
+    if not a.model:
+        a.model = DEFAULT_MODEL
 
     agy = find_agy()
     if not agy:

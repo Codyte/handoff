@@ -2,10 +2,10 @@
 <!-- NAV INDEX — auto-generated symbol map (refresh via the navindex skill: https://github.com/Codyte/navindex) -->
 <!--   L17     898B  Workers mode — `/handoff workers` -->
 <!--   L32     984B  Prerequisites (check once, at the first boot) -->
-<!--   L44      10K  The master loop -->
+<!--   L44      11K  The master loop -->
 <!--   L158    2.4K  Reuse — a related step goes to the warm worker (user ruling 2026-10-16) -->
 <!--   L191    2.0K  Concurrency — lanes -->
-<!--   L215    5.9K  agy backend: every agent (user rulings 2026-11-26, 2026-11-30) -->
+<!--   L215    6.1K  agy backend: every agent (user rulings 2026-11-26, 2026-11-30) -->
 <!--   L294    3.1K  Two-tier masters — M1 / M2 / agy (user ruling 2026-11-30) -->
 <!--   L335    1.3K  Friction harvest — every worker, every step (user ruling 2026-11-30) -->
 <!--   L356    1.1K  Stop rules -->
@@ -78,18 +78,18 @@ Thinking belongs in rulings.
    - **Opus**: live Portal/device work, ambiguous design, shared code with many callers, or a
      lane Sonnet already failed twice. Opus scores only ~13 points above Sonnet at twice the
      price, so reserve it for work where a wrong guess costs more than the run.
-   - **Antigravity / subagent routing & 2026 cost-benefit ladder (user rulings 2026-12-02, 2026-12-03):**
+   - **Antigravity / subagent routing & 2026 cost-benefit ladder (user rulings 2026-12-02, 2026-12-03, 2026-12-18):**
      | Tier (`Model`) | Model | Input / Output (per 1M) | Cache Read | T-Bench 4.0 | Relative Cost | Best Use |
      |---|---|---|---|---|---|---|
      | `flash_lite` | Gemini Flash-Lite | `$0.25 / $1.50` | `~$0.025` | `~30–35%` | `0.07x` | Mechanical / trivial edits (< 10 calls) |
-     | `flash` | Gemini 4 Hydrogen | `$1.50 / $7.50` | `~$0.075–0.15` | `56.4%` | `0.37x` | Default workhorse (~65–70% of lanes): scripts, tests, docs/schemas, blind probes, 1–2 file C# with clear pattern |
+     | `flash` | **Gemini Helium** (`gemini-helium-medium`/`high`, replaces Hydrogen) | `—` | `—` | `—` | `default worker` | Default workhorse (~65–70% of lanes): scripts, tests, docs/schemas, blind probes, 1–2 file C# with clear pattern |
      | `Sonnet` | Claude Sonnet 5.5 | `$2.00 / $10.00` | `$0.10` | `63.9%` | `0.50x` | High-accuracy coding / multi-file C# (Claude pool; ~1.9 pts below Opus at half price) |
      | `pro` | Gemini 4 Neon | `$3.00 / $15.00` | `~$0.30` | `61.2%` | `0.75x` | Heavy multi-file C# / ObjectARX / COM transactions on first pass (Gemini pool) |
      | `Carbon / Opus` | Gemini 4 Carbon / Claude Opus 5.5 | `$4.00 / $20.00` | `$0.20–0.40` | `64.5–65.8%` | `1.00x` | Master Planner M1, ambiguous architecture, critical audits, or double `pro`/Sonnet failure |
 
-     **Antigravity quota rule (user ruling 2026-12-03):** Inside Antigravity (`invoke_subagent` / `agy`), use **Google models exclusively** for main orchestration and multi-turn coding/testing lanes (`flash_lite`, `flash` / Hydrogen, `pro` / Neon, Carbon for Master). Do **NOT** route multi-turn or heavy lanes in Antigravity to non-Google models (`Claude` / `GPT`), because Antigravity's non-Google quota cap is very tight and exhausts in a few calls; reserve the small non-Google pool in `agy` only for short, simple 1–2 turn tasks when spreading quota load. (Full Claude Sonnet/Opus lanes apply only when running inside native Claude Code against its own subscription.)
+     **Antigravity quota rule (user rulings 2026-12-03, 2026-12-18):** Inside Antigravity (`invoke_subagent` / `agy`), use **Google models exclusively** for main orchestration and multi-turn coding/testing lanes (`flash_lite`, `flash` / **Gemini Helium** [`gemini-helium-medium` / `gemini-helium-high`], `pro` / Neon, Carbon for Master). Gemini Helium replaces Gemini 4 Hydrogen as the default worker model. Do **NOT** route multi-turn or heavy lanes in Antigravity to non-Google models (`Claude` / `GPT`), because Antigravity's non-Google quota cap is very tight and exhausts in a few calls; reserve the small non-Google pool in `agy` only for short, simple 1–2 turn tasks when spreading quota load. (Full Claude Sonnet/Opus lanes apply only when running inside native Claude Code against its own subscription.)
 
-     **Measured calibration (`cad` `w54`, `scripts/field-bench.ps1`, 2026-12-03):** `flash` (Gemini 4 Hydrogen) ran 22 turns (`181.9k` fresh in, `2.28M` cache read, `41.1k` out) = **`~$0.92`** API-equivalent (vs **`~$2.46`** on Carbon/Opus — **2.7x cheaper**) and passed first-try.
+     **Measured calibration (`cad` `w54`, `scripts/field-bench.ps1`, 2026-12-03, pre-Helium Hydrogen baseline):** `flash` (Gemini 4 Hydrogen) ran 22 turns (`181.9k` fresh in, `2.28M` cache read, `41.1k` out) = **`~$0.92`** API-equivalent (vs **`~$2.46`** on Carbon/Opus — **2.7x cheaper**) and passed first-try.
      **Break-even rule ("Cheap + Self-Fix" vs "Capable First-Pass"):**
      $\text{Expected Cost} = C_{\text{worker}} + (1 - p) \cdot C_{\text{fix}}$.
      - Cheap (`flash`) + 1 warm-cache gate retry (`+$0.12`) wins by ~60% ONLY when (a) a **Rich Initial Context Pack** removes architectural guesswork and (b) the automated gate catches defects immediately.
@@ -274,7 +274,7 @@ agy not DONE twice: re-split the step or park it for a ruling.
   and key files are always excluded. Briefs must not carry secrets or client data either.
 - Warm reuse: same `--name` with a new `--brief` continues the worktree and conversation. Merge
   with `--keep` to reuse; after the last step remove the worktree.
-- Model: `--model <id>` from `agy models` (default is the account's). Quota is printed after each
+- Model: `--model <id>` from `agy models` (new-lane default in `agy_worker.py`: `gemini-helium-medium`; pass `gemini-helium-high` for denser worker lanes or `gemini-4-neon-high` for complex multi-file/COM escalation). Quota is printed after each
   run as the lower of the 5h and weekly windows; check the weekly window before a long step, since
   a 5h reset does not refill it. From a shell use PowerShell for `agy -p "/usage"` (Git Bash
   rewrites the argument unless `MSYS_NO_PATHCONV=1`).
