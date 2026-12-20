@@ -53,7 +53,7 @@ session; overwritten every handoff, archived first).
 #   L369    695B  plan_sections
 #   L391    1.0K  plan_view
 #   L409   1013B  fold_closed_sections
-#   L427    917B  head_drift
+#   L427    953B  head_drift
 #   L447    189B  REQUIRED
 #   L449    196B  _WRITE
 #   L453    1.1K  lint_text
@@ -92,20 +92,20 @@ session; overwritten every handoff, archived first).
 #   L890    713B  _warn_state
 #   L909    1.1K  check_context
 #   L930    1.9K  check_worker
-#   L965    2.0K  archive_current
-#   L1006   270B  _section
-#   L1013   801B  resume_skills_note
-#   L1027   811B  history
-#   L1047   1.2K  open_items
-#   L1069  1006B  grep
-#   L1090    18K  _selftest
-#   L1368   2.5K  boot_breakdown
-#   L1414   156B  _flag_val
-#   L1422   4.7K  main
-#   L1534   2.9K  boot_text
-#   L1580  1016B  watch_summary
-#   L1602    68B  inbox_dir
-#   L1606   1.2K  inbox_summary
+#   L965    2.1K  archive_current
+#   L1010   270B  _section
+#   L1017   801B  resume_skills_note
+#   L1031   811B  history
+#   L1051   1.2K  open_items
+#   L1073  1006B  grep
+#   L1094    19K  _selftest
+#   L1383   2.5K  boot_breakdown
+#   L1429   156B  _flag_val
+#   L1437   4.8K  main
+#   L1552   2.9K  boot_text
+#   L1598  1016B  watch_summary
+#   L1620    68B  inbox_dir
+#   L1624   1.2K  inbox_summary
 # ======================= END NAV INDEX =======================
 
 import sys, os, json, re, pathlib, datetime
@@ -433,7 +433,7 @@ def head_drift(cwd, txt):
     import subprocess
     try:
         run = lambda *a: subprocess.run(["git", "-C", str(cwd), *a], capture_output=True,
-                                        text=True, timeout=5).stdout.strip()
+                                        text=True, encoding="utf-8", errors="replace", timeout=5).stdout.strip()
         n = run("rev-list", "--count", f"{m.group(1)}..HEAD")
         if not n.isdigit() or n == "0":
             return ""
@@ -994,6 +994,10 @@ def archive_current(cwd):
     arc_dir.mkdir(parents=True, exist_ok=True)
     stamp = datetime.datetime.now().strftime("%Y-%m-%dT%H%M%S")
     dest = arc_dir / (stamp + ".md")
+    n = 2
+    while dest.exists():
+        dest = arc_dir / f"{stamp}-{n}.md"
+        n += 1
     dest.write_text(txt + "\n", encoding="utf-8")
     # An open plan means workers mode may have a worker resuming from a track file: copy it,
     # never delete it. ponytail: a split handoff with an open plan keeps stale tracks; delete by hand.
@@ -1362,6 +1366,17 @@ def _selftest():
         cfg.write_text(json.dumps({"claude": {"boot": 25_000}, "myagent": {"boot": 18_000, "active": 10_000}}), encoding="utf-8")
         assert resolve_limits({"CLAUDECODE": "1"}, extra_paths=(cfg,))[1]["boot"] == 25_000
         assert resolve_limits({}, host="myagent", extra_paths=(cfg,)) == ("myagent", {"boot": 18_000, "active": 10_000, "standing": 4_500})
+    # same-second archive collision avoids overwrite; --help exits cleanly without reading stdin
+    with tempfile.TemporaryDirectory() as td:
+        (pathlib.Path(td) / ".git").mkdir()
+        handoff_file(td).write_text("first\n", encoding="utf-8")
+        d1 = archive_current(td)
+        handoff_file(td).write_text("second\n", encoding="utf-8")
+        d2 = archive_current(td)
+        assert d1 != d2 and d1.exists() and d2.exists()
+    import subprocess
+    hp = subprocess.run([sys.executable, __file__, "--help"], capture_output=True, text=True, timeout=5)
+    assert hp.returncode == 0 and "--path" in hp.stdout, hp.stderr
     print("selftest ok")
 
 
@@ -1421,6 +1436,9 @@ def _flag_val(argv, flag):
 
 def main():
     global HOST_NAME, BOOT_BUDGET, ACTIVE_BYTES, STANDING_BYTES
+    if "-h" in sys.argv or "--help" in sys.argv:
+        print((__doc__ or "").strip())
+        return
     host_arg = _flag_val(sys.argv, "--host")
     budget_raw = _flag_val(sys.argv, "--budget")
     budget_arg = int(budget_raw) if (budget_raw and budget_raw.isdigit() and int(budget_raw) > 0) else None

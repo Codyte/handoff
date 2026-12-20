@@ -1,10 +1,10 @@
-# __navi__ · `handoff/scripts/` — 3 files → code symbols / text NAV ranges
-<!-- navindex · 2026-12-07 · DO NOT EDIT BY HAND; regen via navindex skill · https://github.com/Codyte/navindex -->
-↑ repo tree: [`../../__navi__.md`](../../__navi__.md)
+# __navi__ · `scripts/` — 3 files → code symbols / text NAV ranges
+<!-- navindex · 2026-12-20 · DO NOT EDIT BY HAND; regen via navindex skill · https://github.com/Codyte/navindex -->
+↑ repo tree: [`../__navi__.md`](../__navi__.md)
 
-- **agy_worker.py** (367 ln)
-  <sub>L48:ALWAYS_EXCLUDED  L49:RULES  L63:MIN_QUOTA  L64:FALLBACK_MODEL  L67:find_agy  L72:run  L81:git  L88:call_agy  L104:quota_low  L116:excludes  L124:changed_paths  L129:work  L180:unlink_junctions  L189:with_fallback  L201:lane_model  L211:selftest  L293:main</sub>
-- **merge_lane.py** (372 ln)
-  <sub>L48:HEADER  L49:NAV_MARK  L50:CONFLICT  L51:NAVINDEX  L54:run  L61:shell  L70:worktree_of  L80:links  L101:unlink  L107:nav_only  L129:regenerate  L148:dirty_generated  L155:rebase  L183:main  L261:_selftest  L307:_selftest_nav</sub>
+- **agy_worker.py** (371 ln)
+  <sub>L49:ALWAYS_EXCLUDED  L50:RULES  L64:MIN_QUOTA  L65:DEFAULT_MODEL  L66:FALLBACK_MODEL  L69:find_agy  L74:run  L83:git  L90:call_agy  L106:quota_low  L118:excludes  L126:changed_paths  L131:work  L182:unlink_junctions  L191:with_fallback  L203:lane_model  L213:selftest  L295:main</sub>
+- **merge_lane.py** (386 ln)
+  <sub>L49:HEADER  L50:NAV_MARK  L51:CONFLICT  L52:_find_navindex  L65:NAVINDEX  L68:run  L75:shell  L84:worktree_of  L94:links  L115:unlink  L121:nav_only  L143:regenerate  L162:dirty_generated  L169:rebase  L197:main  L275:_selftest  L321:_selftest_nav</sub>
 - **session_stats.py** (84 ln)
   <sub>L23:profile  L51:row  L57:main</sub>

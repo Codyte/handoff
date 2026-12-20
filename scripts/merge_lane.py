@@ -22,22 +22,23 @@ Measured on tia F123 (2026-09-28): closing a lane by hand took the master ~4 cal
 """
 # ====================== BEGIN NAV INDEX ======================
 # NAV INDEX — auto-generated symbol map (refresh via the navindex skill: https://github.com/Codyte/navindex)
-#   L48      60B  HEADER
-#   L49      54B  NAV_MARK
-#   L50      56B  CONFLICT
-#   L51      81B  NAVINDEX
-#   L54     288B  run
-#   L61     359B  shell
-#   L70     282B  worktree_of
-#   L80     579B  links
-#   L101    222B  unlink
-#   L107    874B  nav_only
-#   L129    881B  regenerate
-#   L148    417B  dirty_generated
-#   L155    1.7K  rebase
-#   L183    3.3K  main
-#   L261    2.3K  _selftest
-#   L307    2.8K  _selftest_nav
+#   L49      60B  HEADER
+#   L50      54B  NAV_MARK
+#   L51      56B  CONFLICT
+#   L52     560B  _find_navindex
+#   L65      30B  NAVINDEX
+#   L68     288B  run
+#   L75     359B  shell
+#   L84     282B  worktree_of
+#   L94     579B  links
+#   L115    222B  unlink
+#   L121    874B  nav_only
+#   L143    881B  regenerate
+#   L162    417B  dirty_generated
+#   L169    1.7K  rebase
+#   L197    3.3K  main
+#   L275    2.3K  _selftest
+#   L321    2.8K  _selftest_nav
 # ======================= END NAV INDEX =======================
 
 import os
@@ -48,7 +49,20 @@ import sys
 HEADER = re.compile(r"NAV INDEX|^-\s*(<!--|//|#)\s+L\d+\s")
 NAV_MARK = re.compile(r"=+ (BEGIN|END) NAV INDEX =+")
 CONFLICT = re.compile(r"^(<{7}|={7}|\|{7}|>{7})(\s|$)")
-NAVINDEX = os.path.expanduser("~/.claude/skills/navindex/scripts/navindex.py")
+def _find_navindex():
+    here = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    for p in (
+        os.path.join(here, "navindex", "scripts", "navindex.py"),
+        os.path.expanduser("~/.agents/skills/navindex/scripts/navindex.py"),
+        os.path.expanduser("~/.claude/skills/navindex/scripts/navindex.py"),
+        os.path.expanduser("~/.codex/skills/navindex/scripts/navindex.py"),
+    ):
+        if os.path.isfile(p):
+            return p
+    return os.path.expanduser("~/.agents/skills/navindex/scripts/navindex.py")
+
+
+NAVINDEX = _find_navindex()
 
 
 def run(args, cwd=None, check=True):
