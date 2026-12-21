@@ -5,19 +5,29 @@ description: Save a compact handoff of the current session (goal, state, decisio
 
 <!-- ====================== BEGIN NAV INDEX ====================== -->
 <!-- NAV INDEX — auto-generated symbol map (refresh via the navindex skill: https://github.com/Codyte/navindex) -->
-<!--   L17     820B  /handoff — save session state so `/clear` is free -->
-<!--   L31     704B  Any agent host -->
-<!--   L42     2.8K  Steps -->
-<!--   L78     3.0K  Format (per-host cap — a briefing, not a log) -->
-<!--   L139    1.8K  Levels: `standing.md` · `plan.md` · `inbox/` · `active.md` -->
-<!--   L156    1.1K  Plan mode — `/handoff plan` -->
-<!--   L178    234B  On demand — `reference.md` -->
+<!--   L17     1.5K  /handoff — save session state so `/clear` is free -->
+<!--   L41     704B  Any agent host -->
+<!--   L52     2.8K  Steps -->
+<!--   L88     3.0K  Format (per-host cap — a briefing, not a log) -->
+<!--   L149    1.8K  Levels: `standing.md` · `plan.md` · `inbox/` · `active.md` -->
+<!--   L166    1.1K  Plan mode — `/handoff plan` -->
+<!--   L188    261B  On demand — `reference.md` -->
 <!-- ======================= END NAV INDEX ======================= -->
 
 # /handoff — save session state so `/clear` is free
 
-`/clear` cuts the cost of a long session but loses the thread. This skill writes a briefing the
-next session boots on, so it starts where this one stopped, with no rediscovery.
+`/clear` cuts the cost of a long session but loses the thread. This skill writes a git-versioned
+briefing (`standing.md`, `plan.md`, `active.md`) that the next session boots on automatically, with
+no rediscovery.
+
+**`/compact` vs `/handoff` (when to use which):**
+- **Same thread, same host, same model, lean boot** (e.g., Antigravity, where `/compact <next step>`
+  collapses `150k–235k → ~30k` near fresh-boot size and keeps prefix cache warm): prefer
+  **`/compact <next step>`** around `~120k–150k` for `2–4` cycles.
+- **Use `/handoff`** for cross-host / cross-machine resumes (`Claude Code ↔ Antigravity ↔ Codex`),
+  model switches (`> 50k` cache bust), end-of-block persistence (`standing.md` / `plan.md`), heavy
+  boot floors where `/compact` recovers little, or after `3–4` consecutive compacts (summary drift).
+  Details and host measurements: [`reference.md`](reference.md) § `/compact` vs `/handoff`.
 
 **Argument `init` (`/handoff init`)**: run `python ~/.agents/skills/handoff/load_handoff.py --init`
 (or `--check` for read-only) to configure every detected agent host on this machine (Claude Code
@@ -177,5 +187,6 @@ Gate: `<command whose exit 0 is acceptance>`   (optional)
 
 ## On demand — `reference.md`
 
-Context checkpoint and `--context` · Split mode · history (`--open`, `--history`, `--grep`) ·
-notes (file locations, `review.md`, new machine) · `workers.md` (master loop, lanes, `merge_lane.py`).
+Context checkpoint, `--context`, and `/compact` vs `/handoff` · Split mode · history (`--open`,
+`--history`, `--grep`) · notes (file locations, `review.md`, new machine) · `workers.md` (master
+loop, lanes, `merge_lane.py`).

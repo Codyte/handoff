@@ -10,8 +10,19 @@ A dependency-free Python script + [Claude Code](https://claude.com/claude-code) 
 ## Why
 
 Long sessions at large context are the #1 cost driver. `/clear` fixes that but loses the thread.
-This removes the downside: it writes a terse resume cue that the boot hook reads back automatically,
-so clearing is free.
+This removes the downside: it writes a terse, git-versioned resume cue (`standing.md`, `plan.md`,
+`active.md`) that the boot hook reads back automatically, so clearing is free.
+
+### `/compact` vs `/handoff`
+
+- **Same thread, same host, same model, lean boot** (e.g., Antigravity, where `/compact <next step>`
+  drops `150k–235k → ~30k` and keeps prefix cache warm): use **`/compact <next step>`** around
+  `~120k–150k` for `2–4` cycles — lower friction and comparable cost to a fresh tab.
+- **Use `/handoff`** whenever state must outlive a single thread: switching hosts (`Claude Code ↔
+  Antigravity ↔ Codex`), switching models, ending a work block, maintaining git-versioned
+  `standing.md` / `plan.md` (`done when`), working on a heavy boot floor, or after `3–4`
+  consecutive compacts (to prevent summary drift). See [`reference.md`](reference.md) for host
+  details.
 
 ## Requirements
 
@@ -93,8 +104,9 @@ the whole injection is held to 14 KB (9 KB under Antigravity; `HANDOFF_BOOT_BUDG
 NAV headers are stripped, the plan shows open steps only and degrades to one line per step, and a
 `**Drift:**` line lists commits made after the handoff's recorded `HEAD`.
 
-**Other hosts.** Codex, Cursor, Gemini and Antigravity have no SessionStart hook: a global or
-per-repo rule runs `load_handoff.py --boot` at session start (see `SKILL.md` § Any agent host).
+**Other hosts.** Claude Code and Antigravity auto-inject via `SessionStart` hooks (`--init` wires
+both). Codex, Cursor and Gemini CLI have no `SessionStart` hook: a global or per-repo rule runs
+`load_handoff.py --boot` at session start (see `SKILL.md` § Any agent host).
 
 ## Documentation
 

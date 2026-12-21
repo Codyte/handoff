@@ -1,10 +1,10 @@
 <!-- ====================== BEGIN NAV INDEX ====================== -->
 <!-- NAV INDEX — auto-generated symbol map (refresh via the navindex skill: https://github.com/Codyte/navindex) -->
 <!--   L10     193B  /handoff — reference (read on demand) -->
-<!--   L15     2.7K  Context checkpoint (automatic) -->
-<!--   L58     3.5K  Split mode — two agents at once (optional) -->
-<!--   L111    1.5K  Navigate the history -->
-<!--   L133    2.9K  Notes -->
+<!--   L15     4.9K  Context checkpoint (automatic) -->
+<!--   L84     3.5K  Split mode — two agents at once (optional) -->
+<!--   L137    1.5K  Navigate the history -->
+<!--   L159    2.9K  Notes -->
 <!-- ======================= END NAV INDEX ======================= -->
 
 # /handoff — reference (read on demand)
@@ -54,6 +54,32 @@ on a machine with skills loaded. Constants in `load_handoff.py`: `HANDOFF_OUT`, 
 measurable at all: **how many turns of work remain** — the agent's estimate, and the only input the
 hook asks for. The aim is a healthy signal, not an accounting figure: the decision only flips when
 the estimate is off by a factor, so rough inputs are fine.
+
+### `/compact` vs `/handoff` (when to use each)
+
+Compaction (`/compact`) and `/handoff` solve overlapping but distinct problems:
+
+| Situation | Best choice | Why |
+|---|---|---|
+| Same thread, same host, same model, lean boot (`~25k–35k`) at `~120k–150k` | **`/compact <next step>`** (2–4 cycles) | Collapses context near fresh-boot size (`~30k`), preserves prefix cache when given a follow-up instruction, zero new-tab friction |
+| Switching host or machine (`Antigravity ↔ Claude Code ↔ Codex`) | **`/handoff`** | Checkpoints live inside one host's thread; `.handoff/` is plain markdown in git |
+| Switching models mid-session (`> 50k`) | **`/handoff` + new session** | Mid-thread model change invalidates 100% of prompt cache |
+| Ending a work block, durable constraints (`standing.md`), multi-session checklists (`plan.md`) | **`/handoff`** | Versioned, auditable, `done when` conditions never erode |
+| After `3–4` consecutive `/compact` cycles | **`/handoff`** | Prevents multi-hop summary drift ("telephone game") |
+| Heavy boot floor (e.g. `~100k` eager MCPs/rules) | **Trim boot first; `/handoff` + `/clear`** | `/compact` cannot drop below `boot + summary` and pays `cache_creation` on the rebuilt prefix |
+
+**Observed host mechanics:**
+- **Antigravity:** Native auto-compaction has no user-configurable threshold and triggers late
+  (`~485k–528k` observed). Manual `/compact <next step>` around `~120k–150k` drops context from
+  `153k–235k` down to `29k–32k` (vs `~28k` fresh boot) and retains `~24k` warm `cache_read` on the
+  next call, making it cheaper and smoother than opening a new tab inside a single-model thread.
+  (Note: `agy conversations compact` shrinks idle conversation files on disk; it is not model
+  context compaction.)
+- **Claude Code:** `/compact` resets to `boot + summary + preservedSegment` and re-writes the
+  rebuilt prefix as `cache_creation`. When boot is inflated (`~100k`), compacting at `161k` only
+  drops to `~109k` (`-32%`, `~40s`, `~57k` `cache_creation`). Also, autonomous loops without user
+  prompts bypass `UserPromptSubmit` (`--check-context`); set `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` in
+  `~/.claude/settings.json` (`env`) when automatic compaction is needed in unattended runs.
 
 ## Split mode — two agents at once (optional)
 
