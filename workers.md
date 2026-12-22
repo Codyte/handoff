@@ -1,17 +1,18 @@
 <!-- ====================== BEGIN NAV INDEX ====================== -->
 <!-- NAV INDEX — auto-generated symbol map (refresh via the navindex skill: https://github.com/Codyte/navindex) -->
-<!--   L17     898B  Workers mode — `/handoff workers` -->
-<!--   L32     984B  Prerequisites (check once, at the first boot) -->
-<!--   L44      11K  The master loop -->
-<!--   L158    2.4K  Reuse — a related step goes to the warm worker (user ruling 2026-10-16) -->
-<!--   L191    2.0K  Concurrency — lanes -->
-<!--   L215    6.1K  agy backend: every agent (user rulings 2026-11-26, 2026-11-30) -->
-<!--   L294    3.1K  Two-tier masters — M1 / M2 / agy (user ruling 2026-11-30) -->
-<!--   L335    1.3K  Friction harvest — every worker, every step (user ruling 2026-11-30) -->
-<!--   L356    1.1K  Stop rules -->
-<!--   L371    1.1K  Master turns are the expensive ones -->
-<!--   L386    1.2K  Anti-patterns -->
-<!--   L402    986B  Measuring a run -->
+<!--   L18     898B  Workers mode — `/handoff workers` -->
+<!--   L33     984B  Prerequisites (check once, at the first boot) -->
+<!--   L45      11K  The master loop -->
+<!--   L159   1000B  While a worker runs — map the next steps (user ruling 2026-12-22) -->
+<!--   L172    2.4K  Reuse — a related step goes to the warm worker (user ruling 2026-10-16) -->
+<!--   L205    2.0K  Concurrency — lanes -->
+<!--   L229    6.1K  agy backend: every agent (user rulings 2026-11-26, 2026-11-30) -->
+<!--   L308    3.1K  Two-tier masters — M1 / M2 / agy (user ruling 2026-11-30) -->
+<!--   L349    1.3K  Friction harvest — every worker, every step (user ruling 2026-11-30) -->
+<!--   L370    1.1K  Stop rules -->
+<!--   L385    1.2K  Master turns are the expensive ones -->
+<!--   L401    1.2K  Anti-patterns -->
+<!--   L417    986B  Measuring a run -->
 <!-- ======================= END NAV INDEX ======================= -->
 
 # Workers mode — `/handoff workers`
@@ -123,8 +124,8 @@ Thinking belongs in rulings.
    Rulings so far: <any that bind this step>
    ```
 4. **Spawn** `Agent(subagent_type: "worker", description: "w<step> <3 words>", prompt: <brief>)`.
-   It runs in the background; end the turn. **Never poll** and never read its transcript: the
-   completion notification brings the report.
+   It runs in the background. **Never poll** and never read its transcript: the completion
+   notification brings the report. Until then **map the next open steps** (§ While a worker runs).
 5. **Verify** on the notification, in one shell call. Offline lane:
    `python <skill>/scripts/merge_lane.py <branch> --check "<gate> && <build> && <e2e specs>" --tick <N> "<evidence>" --push`
    (the step's e2e specs go inside `--check`, so merge, gate, e2e, tick and push are one call; a
@@ -154,6 +155,19 @@ Thinking belongs in rulings.
      deploy, spend), or a plan that turned out wrong. Ask, and meanwhile run any independent step.
 6. **Repeat** from 1. Commit plan.md ticks with explicit paths; never `git add -A` (a worker may
    be mid-edit in the same tree).
+
+## While a worker runs — map the next steps (user ruling 2026-12-22)
+
+The master does not idle on a pending worker, build or CI run. In the same turn as the dispatch:
+- Take the next open steps in plan order. Independent (other files, other resource): dispatch it as
+  its own lane. Dependent: map it read-only and write its brief and gate file now.
+- A map is done when the brief needs no more discovery: edit sites and callers as `path:line`,
+  tests and gates (the gate proven to fail before the change), repo state, traps, rulings.
+- Keep it in the brief file, not in context; mark what the running step may change as
+  `recheck after step <N>` and check only those lines before dispatching.
+- Batch with onecall: one bounded call per dependency layer, so the map costs few master requests.
+- Do not touch the running lane's worktree or files. End the turn when every open step is mapped or
+  blocked, or at the context ceiling. A worker's notification comes first: verify, tick, then resume.
 
 ## Reuse — a related step goes to the warm worker (user ruling 2026-10-16)
 
@@ -254,8 +268,8 @@ agy not DONE twice: re-split the step or park it for a ruling.
   diff with care), falls back to Gemini when the Claude/GPT quota runs out, and removes junctions.
 - Dispatch it alone in its response (nothing parallel): in auto mode a sibling call changed by a
   hook (RTK) voids the classifier verdict for the whole batch.
-- Run it as one background shell call and end the turn; its report is the worker report. Do not
-  read agy's log unless the status is not DONE.
+- Run it as one background shell call, then map the next steps (§ While a worker runs); its report
+  is the worker report. Do not read agy's log unless the status is not DONE.
 - agy only reads/edits inside its worktree (commands and outside reads are auto-denied; keep it so).
   The script runs the gate, feeds failures back (2 retries) and commits on `agy/<lane>`.
 - A gate that regenerates files (docs, `__navi__.md`) leaves them dirty in the lane and the merge
@@ -373,8 +387,9 @@ Each master request re-reads a window that only grows (Modbux 2026-10-31: 37 req
 110k, 4 067k processed, 43% of the run beside 6 workers). A worker request costs about half.
 - **Three master requests per step**: the verify call (step 5, which also ticks), the next spawn,
   and the one-line close after it. Anything beyond them is a request to justify.
-- **A notification that leaves another worker running gets one line and no tool call.** Verify
-  once, when the last worker the step waits on reports.
+- **A notification that leaves another worker running gets one line and no tool call**, unless
+  open steps are still unmapped (§ While a worker runs). Verify once, when the last worker the
+  step waits on reports.
 - **An environment trap goes to `standing.md` the moment it is found, and the next brief names
   its workaround.** The same run spent 5 master calls (~500k) on one inherited environment
   variable (`ELECTRON_RUN_AS_NODE=1`) before an e2e launched.
