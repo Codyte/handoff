@@ -57,55 +57,55 @@ session; overwritten every handoff, archived first).
 #   L447    189B  REQUIRED
 #   L449    196B  _WRITE
 #   L453    1.1K  lint_text
-#   L473    1.0K  lint
-#   L493    1.1K  standing_status
-#   L514    315B  _archive_dir
-#   L521    280B  _archive_files
-#   L528    107B  _hook_flag
-#   L532    472B  _same_cmd
-#   L541    1.8K  _wire
-#   L577    2.5K  ensure_hook
-#   L616    374B  _wire_antigravity
-#   L627    797B  _ensure_skill_link
-#   L654    833B  _ensure_codex_rule
-#   L675    2.6K  init_hosts
-#   L731     99B  CTX_WARN_AT
-#   L732    107B  WORKER_WARN_AT
-#   L733    107B  HAIKU_WARN_AT
-#   L734     96B  CTX_WARN_STEP
-#   L735     99B  TURNS_WARN
-#   L736     97B  BOOT_FALLBACK
-#   L737     76B  HANDOFF_OUT
-#   L738    391B  REDERIVE
-#   L742     89B  WORKER_REREAD
-#   L743    281B  WORKER_RAMP
-#   L747    922B  _PRICES
-#   L762    465B  prices
-#   L773    828B  _usage_lines
-#   L795    353B  _tail
-#   L806    181B  _head
-#   L814    315B  context_tokens
-#   L821    597B  boot_context
-#   L834    1.4K  breakeven
-#   L861    1.6K  spawn_session
-#   L887     64B  STATE_DIR
-#   L890    713B  _warn_state
-#   L909    1.1K  check_context
-#   L930    1.9K  check_worker
-#   L965    2.1K  archive_current
-#   L1010   270B  _section
-#   L1017   801B  resume_skills_note
-#   L1031   811B  history
-#   L1051   1.2K  open_items
-#   L1073  1006B  grep
-#   L1094    19K  _selftest
-#   L1383   2.5K  boot_breakdown
-#   L1429   156B  _flag_val
-#   L1437   4.8K  main
-#   L1552   2.9K  boot_text
-#   L1598  1016B  watch_summary
-#   L1620    68B  inbox_dir
-#   L1624   1.2K  inbox_summary
+#   L473    1.1K  lint
+#   L496    1.2K  standing_status
+#   L518    315B  _archive_dir
+#   L525    280B  _archive_files
+#   L532    107B  _hook_flag
+#   L536    472B  _same_cmd
+#   L545    1.8K  _wire
+#   L581    2.5K  ensure_hook
+#   L620    374B  _wire_antigravity
+#   L631    797B  _ensure_skill_link
+#   L658    833B  _ensure_codex_rule
+#   L679    2.6K  init_hosts
+#   L735     99B  CTX_WARN_AT
+#   L736    107B  WORKER_WARN_AT
+#   L737    107B  HAIKU_WARN_AT
+#   L738     96B  CTX_WARN_STEP
+#   L739     99B  TURNS_WARN
+#   L740     97B  BOOT_FALLBACK
+#   L741     76B  HANDOFF_OUT
+#   L742    391B  REDERIVE
+#   L746     89B  WORKER_REREAD
+#   L747    281B  WORKER_RAMP
+#   L751    922B  _PRICES
+#   L766    465B  prices
+#   L777    828B  _usage_lines
+#   L799    353B  _tail
+#   L810    181B  _head
+#   L818    315B  context_tokens
+#   L825    597B  boot_context
+#   L838    1.4K  breakeven
+#   L865    1.6K  spawn_session
+#   L891     64B  STATE_DIR
+#   L894    713B  _warn_state
+#   L913    1.1K  check_context
+#   L934    1.9K  check_worker
+#   L969    2.1K  archive_current
+#   L1014   270B  _section
+#   L1021   801B  resume_skills_note
+#   L1035   811B  history
+#   L1055   1.2K  open_items
+#   L1077  1006B  grep
+#   L1098    19K  _selftest
+#   L1391   2.5K  boot_breakdown
+#   L1437   156B  _flag_val
+#   L1445   4.8K  main
+#   L1560   2.9K  boot_text
+#   L1606  1016B  watch_summary
+#   L1628    68B  inbox_dir
+#   L1632   1.2K  inbox_summary
 # ======================= END NAV INDEX =======================
 
 import sys, os, json, re, pathlib, datetime
@@ -485,27 +485,31 @@ def lint(cwd, host=None, budget=None):
     if miss:
         out.append("missing: " + ", ".join(miss))
     out += lint_text(txt, _git_root(cwd) is not None)
+    st = standing_status(cwd, cap_bytes=lim["standing"])
+    if st:
+        out.append(st)
     out.append(f"boot injection {len(boot_text(cwd, budget=lim['boot']).encode('utf-8'))} B "
                f"(budget {lim['boot']}, host={hname})")
     return " | ".join(out)
 
 
-def standing_status(cwd):
-    """Nudge when standing.md outgrows its cap — returned at HANDOFF time, never at boot.
+def standing_status(cwd, cap_bytes=None):
+    """Nudge when standing.md outgrows its cap — returned at HANDOFF and --lint time, never at boot.
 
     Boot is the floor /clear lands on, and every line here is re-sent on every turn of every
     future session, forever. So the file has to be pruned, not accumulated. Warning at boot would
-    itself cost tokens every turn; warning at handoff time reaches the agent at the one moment it
-    is both looking at the decisions and able to retire them."""
+    itself cost tokens every turn; warning at handoff/lint time reaches the agent at the one moment
+    it is both looking at the decisions and able to retire them."""
     f = standing_file(cwd)
     if not f.exists():
         return None
     txt = strip_nav(f.read_text(encoding="utf-8"))
     n = len([ln for ln in txt.splitlines() if ln.strip()])
     b = len(txt.encode("utf-8"))
-    if n <= STANDING_CAP and b <= STANDING_BYTES:
+    cap = STANDING_BYTES if cap_bytes is None else cap_bytes
+    if n <= STANDING_CAP and b <= cap:
         return None
-    return (f"standing.md: {n} non-empty lines / {b} B (cap {STANDING_CAP} lines, {STANDING_BYTES} B)"
+    return (f"standing.md: {n} non-empty lines / {b} B (cap {STANDING_CAP} lines, {cap} B)"
             f" — re-sent every turn of every future session and it shares the boot budget with the "
             f"handoff. Retire entries whose work is done before writing this handoff — retiring is "
             f"safe, git keeps them (`git log -p` on that file).")
@@ -1225,6 +1229,10 @@ def _selftest():
         standing_file(td).write_text("\n".join(f"- r{i}" for i in range(STANDING_CAP + 1)),
                                      encoding="utf-8")
         assert "cap" in (standing_status(td) or "")           # over cap → prune nudge
+        assert "standing.md:" in lint(td, host="antigravity") # --lint flags oversized standing.md
+        standing_file(td).write_text("- " + ("x" * 4600) + "\n", encoding="utf-8")
+        assert "standing.md:" in lint(td, host="antigravity") # over 4500 B on antigravity
+        assert "standing.md:" not in lint(td, host="claude")  # under 6000 B on claude
         archive_current(td)
         assert standing_file(td).exists()                     # archiving must never eat level 0
         standing_file(td).write_text("- never force-push main\n", encoding="utf-8")
